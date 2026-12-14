@@ -37,6 +37,29 @@
   /* ---------- Intro: 7 capas de arena ---------- */
   .hero{position:relative;height:100svh;min-height:520px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:var(--arena)}
   .capas{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
+  /* ---------- Sobre de apertura ---------- */
+  #sobre{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    background:var(--arena);background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1.2px);background-size:5px 5px;
+    cursor:pointer;transition:opacity .8s ease .5s}
+  #sobre:focus-visible{outline:none}
+  .sobre-cuerpo{position:relative;width:min(84vw,360px);aspect-ratio:4/3;background:var(--blanco);border-radius:10px;
+    box-shadow:0 14px 40px rgba(15,76,92,.22);transition:transform .9s cubic-bezier(.5,0,.3,1) .3s}
+  .sobre-solapa{position:absolute;left:0;right:0;top:0;height:55%;background:#f2eadb;clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;transition:transform .6s ease;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.06))}
+  .sobre-frente{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 18px 22px;text-align:center}
+  .sobre-frente svg{width:84px;height:63px;margin-bottom:8px}
+  .sobre-frente path{fill:none;stroke:var(--petroleo);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .sobre-para{margin:0;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  .sobre-nombre{margin:4px 0 0;font-family:var(--serif);font-weight:500;font-size:clamp(1.2rem,6vw,1.6rem);color:var(--petroleo);line-height:1.2}
+  .sobre-ayuda{margin:0;font-size:.85rem;color:var(--muted);letter-spacing:.04em;animation:latido 2s ease-in-out infinite}
+  @keyframes latido{50%{opacity:.45}}
+  #sobre.abriendo .sobre-solapa{transform:rotateX(180deg)}
+  #sobre.abriendo .sobre-cuerpo{transform:translateY(120vh)}
+  #sobre.abriendo .sobre-ayuda{opacity:0}
+  #sobre.abriendo{opacity:0;pointer-events:none}
+  body.cerrado{overflow:hidden}
+  body.cerrado .capa,body.cerrado .hero-texto{animation-play-state:paused}
+
   .capa{flex:1;transform:scaleY(0);transform-origin:bottom;animation:llenar .7s cubic-bezier(.3,.7,.4,1) forwards;
     -webkit-mask:linear-gradient(#000,#000);
     background-image:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.2px);background-size:5px 5px}
@@ -74,6 +97,10 @@
   .dia .cuando{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--petroleo-claro);margin:0 0 4px}
   .dia ul{margin:8px 0 0;padding-left:18px}
   .dia li{margin-bottom:4px}
+  .fecha-grande{font-family:var(--serif);font-weight:500;font-size:clamp(1.7rem,8vw,2.3rem);line-height:1.15;color:var(--petroleo);margin:6px 0 10px}
+  .fecha-grande span{display:block;font-size:.6em;letter-spacing:.3em;margin-top:6px;color:var(--petroleo-claro)}
+  .hora-grande{font-family:var(--serif);font-size:1.25rem;letter-spacing:.08em;color:var(--petroleo);margin:0 0 6px}
+  .lugar{margin:0;color:var(--muted)}
   .mapa{border:0;width:100%;height:240px;border-radius:12px;margin:14px 0 12px;background:var(--arena)}
 
   /* ---------- Dress code ---------- */
@@ -89,7 +116,6 @@
   .quien input:checked + label{border-color:var(--petroleo);background:#eef5f6}
   .quien input:checked + label::before{background:var(--petroleo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3.5 3.5L13 5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/14px no-repeat}
   .quien input:focus-visible + label{outline:2px solid var(--petroleo-claro);outline-offset:2px}
-  .ofrece p{font-family:var(--serif);font-weight:500;font-size:1.1rem;color:var(--petroleo);margin:0 0 6px;line-height:1.3}
   .quien small{margin-left:auto;white-space:nowrap;color:var(--petroleo-claro);font-size:.75rem}
 
   /* ---------- Formulario ---------- */
@@ -122,14 +148,32 @@
 
   @media (prefers-reduced-motion:reduce){
     .capa,.hero-texto{animation:none;transform:none;opacity:1}
+    #sobre,.sobre-cuerpo,.sobre-solapa{transition:none}
     .reveal{opacity:1;transform:none;transition:none}
     .castillo .trazo{stroke-dashoffset:0;transition:none}
     }
 </style>
 </head>
-<body>
+<body class="cerrado">
 
 <!-- ================= INTRO ================= -->
+<div id="sobre" role="button" tabindex="0" aria-label="Abrir la invitación">
+  <div class="sobre-cuerpo">
+    <div class="sobre-solapa"></div>
+    <div class="sobre-frente">
+      <svg viewBox="0 0 120 90" aria-hidden="true">
+        <path d="M26 72 L28 52 H42 L44 72"/><path d="M48 72 L51 38 H69 L72 72"/><path d="M76 72 L78 52 H92 L94 72"/>
+        <path d="M51 38 v-5 h4 v5 M58 38 v-5 h4 v5 M65 38 v-5 h4 v5"/>
+        <path d="M28 52 v-4 h4 v4 M38 52 v-4 h4 v4 M78 52 v-4 h4 v4 M88 52 v-4 h4 v4"/>
+        <path d="M56 72 v-8 a4 4 0 0 1 8 0 v8"/><path d="M14 72 H106"/>
+      </svg>
+      <p class="sobre-para">Para</p>
+      <p class="sobre-nombre" id="sobre-nombre">&nbsp;</p>
+    </div>
+  </div>
+  <p class="sobre-ayuda">Tocá el sobre para abrirlo</p>
+</div>
+
 <header class="hero">
   <div class="capas" id="capas"></div>
   <div class="hero-texto">
@@ -180,16 +224,11 @@
 
   <!-- ================= EL DÍA ================= -->
   <section id="dia">
-    <p class="kicker">Cuándo y dónde</p>
-    <h2 class="reveal">El gran día</h2>
-
-    <div class="card dia reveal">
-      <p class="cuando">Sábado 27 de febrero de 2027</p>
-      <h3>Civil, ceremonia y fiesta</h3>
-      <ul>
-        <li><b>Dónde:</b> <span data-cfg="FIESTA_LUGAR"></span></li>
-        <li><b>Horario:</b> <span data-cfg="FIESTA_HORA"></span></li>
-      </ul>
+    <p class="kicker">El gran día</p>
+    <div class="card dia reveal center">
+      <p class="fecha-grande">Sábado 27 de febrero<span>2027</span></p>
+      <p class="hora-grande" data-cfg="FIESTA_HORA"></p>
+      <p class="lugar"><span data-cfg="FIESTA_LUGAR"></span></p>
       <iframe class="mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa de Zhen Club de Playa" id="mapa"></iframe>
       <div class="center"><a class="btn" id="como-llegar" target="_blank" rel="noopener">Cómo llegar</a></div>
     </div>
@@ -199,54 +238,9 @@
   <section id="dress">
     <p class="kicker">Vestimenta</p>
     <h2 class="reveal">Playa elegante</h2>
-
-    <div class="card reveal center" id="dress-honor" hidden>
-      <h3 id="dress-honor-titulo">Damas y caballeros de honor</h3>
-      <p class="muted" id="dress-honor-quienes"></p>
-      <div class="muestras">
-        <div class="muestra"><i style="background:#1f2f5c"></i>Azul marino</div>
-        <div class="muestra"><i style="background:#2b5cab"></i>Azul Francia</div>
-        <div class="muestra"><i style="background:#141c33"></i>Azul noche</div>
-      </div>
-    </div>
-
-    <div id="dress-general">
-      <div class="card reveal center">
-        <h3>Ellos: colores claros</h3>
-        <div class="muestras">
-          <div class="muestra"><i style="background:#ffffff"></i>Blanco</div>
-          <div class="muestra"><i style="background:#e6d8bd"></i>Beige</div>
-          <div class="muestra"><i style="background:#d6c09a"></i>Arena</div>
-          <div class="muestra"><i style="background:#b08d6a"></i>Marrón claro</div>
-          <div class="muestra"><i style="background:#8b6b4e"></i>Habano</div>
-        </div>
-      </div>
-
-      <div class="card reveal center">
-        <h3>Ellas: te sugerimos tonos pastel</h3>
-        <div class="muestras">
-          <div class="muestra"><i style="background:#f0c4cc"></i>Rosa</div>
-          <div class="muestra"><i style="background:#d9a5a5"></i>Rosa viejo</div>
-          <div class="muestra"><i style="background:#f2c6a6"></i>Durazno</div>
-          <div class="muestra"><i style="background:#f3a593"></i>Coral</div>
-          <div class="muestra"><i style="background:#d6a184"></i>Terracota</div>
-          <div class="muestra"><i style="background:#cdb8e0"></i>Lila</div>
-          <div class="muestra"><i style="background:#b9b4e6"></i>Lavanda</div>
-          <div class="muestra"><i style="background:#f4e29a"></i>Amarillo</div>
-        </div>
-      </div>
-    </div>
+    <div id="dress-tarjetas"></div>
   </section>
 
-  <!-- ================= ALOJAMIENTO ================= -->
-  <section id="pensamos" hidden>
-    <p class="kicker">Para vos</p>
-    <h2 class="reveal">Nosotros pensamos en todo</h2>
-    <div class="card reveal center">
-      <div id="ofrece" class="ofrece"></div>
-      <p class="muted" style="margin:12px 0 0">Contanos en la confirmación.</p>
-    </div>
-  </section>
 
   <!-- ================= CONFIRMACIÓN ================= -->
   <section id="confirmar">
@@ -291,15 +285,30 @@
    ===================================================================== */
 const CONFIG = {
   // URL de la Web App de Google Apps Script. Vacía = modo demo.
-  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby7TQrJmrFvpn8h2RBbPJ79wgfn-ht6wyt24JISfgmLfJqePtOpRaQmJTYiS9awo-vMFQ/exec',
+  SCRIPT_URL: '',
 
   EVENTO: '2027-02-27T17:30:00-03:00',            // para la cuenta regresiva
   FECHA_LIMITE: '2027-01-31T23:59:59-03:00',
   FECHA_LIMITE_TEXTO: 'domingo 31 de enero',
 
   // ⚠️ Textos a confirmar
+  // Vestimenta: cada persona de la planilla tiene un rol (columna "rol").
+  // Cada rol usa una de las PALETAS. Para cambiar lo que ve alguien, se cambia su rol o la paleta del rol.
+  PALETAS: {
+    azules: {titulo: 'Damas y caballeros de honor', colores: [['Azul marino','#1f2f5c'],['Azul Francia','#2b5cab'],['Azul noche','#141c33']]},
+    ellos:  {titulo: 'Ellos: colores claros', colores: [['Blanco','#ffffff'],['Beige','#e6d8bd'],['Arena','#d6c09a'],['Marrón claro','#b08d6a'],['Habano','#8b6b4e']]},
+    ellas:  {titulo: 'Ellas: te sugerimos tonos pastel', colores: [['Rosa','#f0c4cc'],['Rosa viejo','#d9a5a5'],['Durazno','#f2c6a6'],['Coral','#f3a593'],['Terracota','#d6a184'],['Lila','#cdb8e0'],['Lavanda','#b9b4e6'],['Amarillo','#f4e29a']]},
+  },
+  ROLES: {
+    dama:            {paleta: 'azules', titulo: 'Dama de honor'},
+    caballero:       {paleta: 'azules', titulo: 'Caballero de honor'},
+    acompanante_sol: {paleta: 'ellos'},   // Cucho
+    acompanante_pao: {paleta: 'ellas'},   // Beatriz
+    invitado:        {paleta: 'ellos'},
+    invitada:        {paleta: 'ellas'},
+  },
   FIESTA_LUGAR: 'Zhen Club de Playa, Costa del Este',
-  FIESTA_HORA: 'a las 17:30 h',
+  FIESTA_HORA: '17:30 h',
   MAPA_QUERY: 'Zhen Club de Playa, Costa del Este, Buenos Aires',
   REGALO_TEXTO: 'Tu presencia es nuestro mejor regalo. Si además querés hacernos un presente, podés hacerlo a esta cuenta:',
   ALIAS: 'BODASOLYPAO.PREX',
@@ -323,17 +332,18 @@ const CONFIG = {
 const DEMOS = {
   DEMO: {codigo: 'DEMO', familia: 'Ana', modo: 'elige',
     ofrece: {alojamiento: 'casa', traslado: true, vestuario: true},
-    invitados: [{nombre: 'Ana', menor: false}, {nombre: 'Juan', menor: false}, {nombre: 'Lola', menor: true}]},
+    invitados: [{nombre: 'Ana', menor: false, rol: 'invitada'}, {nombre: 'Juan', menor: false, rol: 'invitado'}, {nombre: 'Lola', menor: true, rol: 'invitada'}]},
   HONOR: {codigo: 'HONOR', familia: 'Cucho y Katya', modo: 'juntos',
     ofrece: {vestuario: ['Katya']},
-    invitados: [{nombre: 'Cucho', menor: false}, {nombre: 'Katya', menor: true, rol: 'dama'}]},
+    invitados: [{nombre: 'Cucho', menor: false, rol: 'acompanante_sol'}, {nombre: 'Katya', menor: true, rol: 'dama'}]},
   JUNTOS: {codigo: 'JUNTOS', familia: 'Pedro, Laura y Tomi', modo: 'juntos',
     ofrece: {alojamiento: 'buscamos', traslado: true, vestuario: ['Tomi']},
-    invitados: [{nombre: 'Pedro', menor: false}, {nombre: 'Laura', menor: false}, {nombre: 'Tomi', menor: true}]},
+    invitados: [{nombre: 'Pedro', menor: false, rol: 'invitado'}, {nombre: 'Laura', menor: false, rol: 'invitada'}, {nombre: 'Tomi', menor: true, rol: 'invitado'}]},
   LIBRE: {codigo: 'LIBRE', familia: 'Yuren · Familia Cardona', modo: 'libre', acompanantes: 4,
-    invitados: [{nombre: 'Yuren', menor: false}]},
+    ofrece: {alojamiento: 'buscamos'},
+    invitados: [{nombre: 'Yuren', menor: false, rol: 'invitado'}]},
   SOLO: {codigo: 'SOLO', familia: 'Tomás', modo: 'individual', respondido: true,
-    invitados: [{nombre: 'Tomás', menor: false}]},
+    invitados: [{nombre: 'Tomás', menor: false, rol: 'invitado'}]},
   DAMA: {codigo: 'DAMA', familia: 'Barby', modo: 'libre', acompanantes: 1,
     invitados: [{nombre: 'Barby', menor: false, rol: 'dama'}]},
   DAMASOLA: {codigo: 'DAMASOLA', familia: 'Sofía', modo: 'individual',
@@ -437,43 +447,39 @@ async function cargarFamilia() {
   return data;
 }
 
+// Lo acordado en persona (casa, traslado, vestuario) no se muestra en la invitación.
+// Solo se pregunta por alojamiento a quienes tienen "buscamos" y nada más acordado.
+const preguntaAlojamiento = of => of.alojamiento === 'buscamos' && !of.traslado &&
+  !(Array.isArray(of.vestuario) ? of.vestuario.length : of.vestuario);
 const ofrecimientos = fam => Object.assign({alojamiento: '', traslado: false, vestuario: false}, fam.ofrece || {});
 const modoDe = fam => fam.modo || (fam.invitados.length > 1 ? 'juntos' : 'individual');
 
 function renderVestimenta(fam) {
-  const conRol = fam.invitados.filter(i => i.rol === 'dama' || i.rol === 'caballero');
-  // Los acompañantes que suma el titular (modo libre) no tienen rol: ven la vestimenta general
+  const P = CONFIG.PALETAS, R = CONFIG.ROLES;
+  const grupos = {};                                   // paleta -> nombres
+  const sumar = (paleta, nombre) => (grupos[paleta] = grupos[paleta] || []).push(nombre);
+  fam.invitados.forEach(i => {
+    const rol = R[(i.rol || '').toLowerCase()];
+    if (rol) sumar(rol.paleta, i.nombre);
+    else { console.warn('Sin rol:', i.nombre); sumar('ellos', i.nombre); sumar('ellas', i.nombre); }
+  });
+  // Los acompañantes que suma el titular no están en la planilla: ven las dos paletas generales
   const libre = modoDe(fam) === 'libre' && (+fam.acompanantes || 0) > 0;
-  const sinRol = fam.invitados.length - conRol.length + (libre ? 1 : 0);
-  const varios = fam.invitados.length > 1 || libre;
-  $('dress-honor').hidden = !conRol.length;
-  $('dress-general').hidden = conRol.length > 0 && sinRol === 0;
-  if (conRol.length) {
-    const damas = conRol.some(i => i.rol === 'dama'), caballeros = conRol.some(i => i.rol === 'caballero');
-    $('dress-honor-titulo').textContent = damas && caballeros ? 'Damas y caballeros de honor'
-      : damas ? (conRol.length > 1 ? 'Damas de honor' : 'Dama de honor')
-      : (conRol.length > 1 ? 'Caballeros de honor' : 'Caballero de honor');
-    // En invitaciones con varias personas, se aclara quién va de azul
-    const nombres = conRol.map(i => i.nombre);
-    $('dress-honor-quienes').textContent = varios
-      ? (nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres.slice(-1) : nombres[0])
-      : '';
-    $('dress-honor-quienes').hidden = !varios;
-  }
-}
+  if (libre) { sumar('ellos', 'tu acompañante'); sumar('ellas', 'tu acompañante'); }
+  const varias = fam.invitados.length > 1 || libre;
+  const lista = ns => [...new Set(ns)].reduce((t, n, k, a) => t + (k === 0 ? '' : k === a.length - 1 ? ' y ' : ', ') + n, '');
 
-function renderOfrece(fam) {
-  const of = ofrecimientos(fam), lineas = [];
-  if (of.alojamiento === 'casa') lineas.push('Te quedás en casa con nosotros.');
-  if (of.alojamiento === 'buscamos') lineas.push('¿Necesitás alojamiento? Te lo buscamos nosotros.');
-  if (of.traslado) lineas.push('¿Necesitás traslado? Lo organizamos nosotros.');
-  // vestuario: true (todos) o la lista de nombres a quienes se les cubre
-  const todos = fam.invitados.map(i => i.nombre);
-  const vest = of.vestuario === true ? todos : (Array.isArray(of.vestuario) ? of.vestuario : []);
-  if (vest.length && vest.length === todos.length) lineas.push(todos.length > 1 ? 'El vestuario corre por nuestra cuenta.' : 'Tu vestuario corre por nuestra cuenta.');
-  else if (vest.length) lineas.push(`El vestuario de ${vest.length > 1 ? vest.slice(0, -1).join(', ') + ' y ' + vest.slice(-1) : vest[0]} corre por nuestra cuenta.`);
-  $('pensamos').hidden = !lineas.length;
-  $('ofrece').innerHTML = lineas.map(l => `<p>${l}</p>`).join('');
+  $('dress-tarjetas').innerHTML = ['azules', 'ellos', 'ellas'].filter(k => grupos[k]).map(k => {
+    let titulo = P[k].titulo;
+    if (k === 'azules') {                              // título según quiénes son
+      const roles = fam.invitados.filter(i => R[i.rol] && R[i.rol].paleta === 'azules').map(i => i.rol);
+      const d = roles.filter(r => r === 'dama').length, c = roles.filter(r => r === 'caballero').length;
+      titulo = d && c ? 'Damas y caballeros de honor' : d ? (d > 1 ? 'Damas de honor' : 'Dama de honor') : (c > 1 ? 'Caballeros de honor' : 'Caballero de honor');
+    }
+    const quienes = varias ? `<p class="muted">${esc(lista(grupos[k]))}</p>` : '';
+    return `<div class="card reveal on center"><h3>${titulo}</h3>${quienes}
+      <div class="muestras">${P[k].colores.map(([n, c]) => `<div class="muestra"><i style="background:${c}"></i>${n}</div>`).join('')}</div></div>`;
+  }).join('');
 }
 
 function toggle(name, opciones) {
@@ -553,8 +559,7 @@ function renderFormulario(fam) {
       ${Array.from({length: max}, (_, k) => tarjeta(`a${k}`, max > 1 ? `Acompañante ${k + 1}` : 'Tu acompañante', {acompanante: true})).join('')}
       <div class="card">
         <h3>Algunos datos más</h3>
-        ${of.alojamiento ? `<div class="detalle si-va">${grupo('alojamiento', of.alojamiento === 'casa' ? '¿Te quedás en casa con nosotros?' : '¿Necesitás alojamiento?', toggle('alojamiento', [['si','Sí'],['no','No']]))}</div>` : ''}
-        ${of.traslado ? `<div class="detalle si-va">${grupo('traslado', '¿Necesitás traslado?', toggle('traslado', [['si','Sí'],['no','No']]))}</div>` : ''}
+        ${preguntaAlojamiento(of) ? `<div class="detalle si-va">${grupo('alojamiento', '¿Necesitás alojamiento? Si es así, te ayudamos a buscar.', toggle('alojamiento', [['si','Sí'],['no','No']]))}</div>` : ''}
         <label class="field" for="cancion">Una canción para la fiesta 🎶</label>
         <input type="text" id="cancion" name="cancion" maxlength="120" placeholder="Tema y artista">
         <label class="field" for="mensaje">Un mensaje para los novios <span class="muted">(opcional)</span></label>
@@ -618,8 +623,7 @@ function validar(form, fam) {
       marcar(`${p}_menu`, !!valor(form, `${p}_menu`));
       marcar(`${p}_talle`, !!valor(form, `${p}_talle`));
     });
-    if (of.alojamiento) marcar('alojamiento', !!valor(form, 'alojamiento'));
-    if (of.traslado) marcar('traslado', !!valor(form, 'traslado'));
+    if (preguntaAlojamiento(of)) marcar('alojamiento', !!valor(form, 'alojamiento'));
   }
   if (primero) primero.scrollIntoView({behavior: 'smooth', block: 'center'});
   return !primero;
@@ -635,7 +639,7 @@ function armarRespuesta(form, fam) {
     codigo: fam.codigo,
     fiesta: valor(form, 'fiesta'),
     alojamiento: s.va ? valor(form, 'alojamiento') : '',
-    traslado: s.va ? valor(form, 'traslado') : '',
+    traslado: '',
     cancion: valor(form, 'cancion'),
     mensaje: valor(form, 'mensaje'),
     personas: [
@@ -677,11 +681,28 @@ async function enviar(form, fam) {
 }
 
 
+// Sobre de apertura
+{
+  const sobre = $('sobre');
+  const abrir = () => {
+    if (sobre.classList.contains('abriendo')) return;
+    sobre.classList.add('abriendo');
+    setTimeout(() => { document.body.classList.remove('cerrado'); }, 700);
+    setTimeout(() => { sobre.remove(); }, 1500);
+  };
+  sobre.addEventListener('click', abrir);
+  sobre.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+  let y0 = null;
+  sobre.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, {passive: true});
+  sobre.addEventListener('touchmove', e => { if (y0 !== null && Math.abs(e.touches[0].clientY - y0) > 40) abrir(); }, {passive: true});
+}
+
 cargarFamilia().then(fam => {
+  $('sobre-nombre').textContent = fam.familia;
   renderVestimenta(fam);
-  renderOfrece(fam);
   renderFormulario(fam);
 }).catch(err => {
+  $('sobre-nombre').textContent = 'Vos';
   if (err.message === 'sin_codigo' || err.message === 'no_encontrado')
     mensaje('No encontramos tu invitación', 'Abrí el link exacto que te mandamos por WhatsApp.');
   else
