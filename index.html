@@ -37,25 +37,35 @@
   /* ---------- Intro: 7 capas de arena ---------- */
   .hero{position:relative;height:100svh;min-height:520px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:var(--arena)}
   .capas{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
-  /* ---------- Sobre de apertura ---------- */
+  /* ---------- Sobre de apertura (petróleo, letras arena) ---------- */
   #sobre{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
     background:var(--arena);background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1.2px);background-size:5px 5px;
-    cursor:pointer;transition:opacity .8s ease .5s}
+    cursor:pointer;transition:opacity .8s ease 2.5s}
   #sobre:focus-visible{outline:none}
-  .sobre-cuerpo{position:relative;width:min(84vw,360px);aspect-ratio:4/3;background:var(--blanco);border-radius:10px;
-    box-shadow:0 14px 40px rgba(15,76,92,.22);transition:transform .9s cubic-bezier(.5,0,.3,1) .3s}
-  .sobre-solapa{position:absolute;left:0;right:0;top:0;height:55%;background:#f2eadb;clip-path:polygon(0 0,100% 0,50% 100%);
-    transform-origin:top;transition:transform .6s ease;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.06))}
-  .sobre-frente{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 18px 22px;text-align:center}
-  .sobre-frente svg{width:84px;height:63px;margin-bottom:8px}
-  .sobre-frente path{fill:none;stroke:var(--petroleo);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .sobre-para{margin:0;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
-  .sobre-nombre{margin:4px 0 0;font-family:var(--serif);font-weight:500;font-size:clamp(1.2rem,6vw,1.6rem);color:var(--petroleo);line-height:1.2}
+  .sobre-escena{perspective:1100px;width:min(86vw,360px);aspect-ratio:3/2}
+  .sobre-cuerpo{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+  .sobre-cara{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .sobre-frente{background:#0e4a57;box-shadow:0 14px 40px rgba(14,74,87,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 18px;text-align:center}
+  .sobre-frente svg{width:84px;height:63px;margin-bottom:6px}
+  .sobre-frente path{fill:none;stroke:#e9dcc3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sobre-para{margin:0;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:#a9c3c4}
+  .sobre-nombre{margin:4px 0 0;font-family:var(--serif);font-weight:500;font-size:clamp(1.2rem,6vw,1.6rem);color:#e9dcc3;line-height:1.2}
+  .sobre-dorso{transform:rotateY(180deg);background:#0a3d48;box-shadow:0 14px 40px rgba(14,74,87,.3)}
+  .sobre-carta{position:absolute;left:7%;right:7%;top:7%;height:78%;border-radius:4px;background:var(--blanco);
+    display:flex;align-items:flex-start;justify-content:center;padding-top:9%;font-family:var(--serif);letter-spacing:.2em;font-size:1.05rem;color:#0e4a57;
+    transition:transform .8s ease 1.6s;z-index:1}
+  .sobre-bolsillo{position:absolute;inset:0;border-radius:8px;background:#0e4a57;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);z-index:2}
+  .sobre-solapa{position:absolute;left:0;right:0;top:0;height:60%;background:#11576a;clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;transition:transform .7s ease .9s;z-index:3}
+  .sobre-sello{position:absolute;left:50%;top:52%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;z-index:4;
+    background:#e9dcc3;color:#0e4a57;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:.8rem;transition:opacity .3s ease .8s}
   .sobre-ayuda{margin:0;font-size:.85rem;color:var(--muted);letter-spacing:.04em;animation:latido 2s ease-in-out infinite}
   @keyframes latido{50%{opacity:.45}}
-  #sobre.abriendo .sobre-solapa{transform:rotateX(180deg)}
-  #sobre.abriendo .sobre-cuerpo{transform:translateY(120vh)}
-  #sobre.abriendo .sobre-ayuda{opacity:0}
+  #sobre.abriendo .sobre-cuerpo{transform:rotateY(180deg)}
+  #sobre.abriendo .sobre-sello{opacity:0}
+  #sobre.abriendo .sobre-solapa{transform:rotateX(180deg);z-index:0}
+  #sobre.abriendo .sobre-carta{transform:translateY(-62%)}
+  #sobre.abriendo .sobre-ayuda{animation:none;opacity:0}
   #sobre.abriendo{opacity:0;pointer-events:none}
   body.cerrado{overflow:hidden}
   body.cerrado .capa,body.cerrado .hero-texto{animation-play-state:paused}
@@ -148,7 +158,7 @@
 
   @media (prefers-reduced-motion:reduce){
     .capa,.hero-texto{animation:none;transform:none;opacity:1}
-    #sobre,.sobre-cuerpo,.sobre-solapa{transition:none}
+    #sobre,.sobre-cuerpo,.sobre-solapa,.sobre-carta,.sobre-sello{transition:none}
     .reveal{opacity:1;transform:none;transition:none}
     .castillo .trazo{stroke-dashoffset:0;transition:none}
     }
@@ -158,17 +168,24 @@
 
 <!-- ================= INTRO ================= -->
 <div id="sobre" role="button" tabindex="0" aria-label="Abrir la invitación">
-  <div class="sobre-cuerpo">
-    <div class="sobre-solapa"></div>
-    <div class="sobre-frente">
+  <div class="sobre-escena">
+    <div class="sobre-cuerpo">
+      <div class="sobre-cara sobre-frente">
       <svg viewBox="0 0 120 90" aria-hidden="true">
         <path d="M26 72 L28 52 H42 L44 72"/><path d="M48 72 L51 38 H69 L72 72"/><path d="M76 72 L78 52 H92 L94 72"/>
         <path d="M51 38 v-5 h4 v5 M58 38 v-5 h4 v5 M65 38 v-5 h4 v5"/>
         <path d="M28 52 v-4 h4 v4 M38 52 v-4 h4 v4 M78 52 v-4 h4 v4 M88 52 v-4 h4 v4"/>
         <path d="M56 72 v-8 a4 4 0 0 1 8 0 v8"/><path d="M14 72 H106"/>
       </svg>
-      <p class="sobre-para">Para</p>
-      <p class="sobre-nombre" id="sobre-nombre">&nbsp;</p>
+        <p class="sobre-para">Para</p>
+        <p class="sobre-nombre" id="sobre-nombre">&nbsp;</p>
+      </div>
+      <div class="sobre-cara sobre-dorso">
+        <div class="sobre-carta">SOL y PAO</div>
+        <div class="sobre-bolsillo"></div>
+        <div class="sobre-solapa"></div>
+        <div class="sobre-sello">SP</div>
+      </div>
     </div>
   </div>
   <p class="sobre-ayuda">Tocá el sobre para abrirlo</p>
@@ -285,7 +302,7 @@
    ===================================================================== */
 const CONFIG = {
   // URL de la Web App de Google Apps Script. Vacía = modo demo.
-  SCRIPT_URL: '',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby7TQrJmrFvpn8h2RBbPJ79wgfn-ht6wyt24JISfgmLfJqePtOpRaQmJTYiS9awo-vMFQ/exec',
 
   EVENTO: '2027-02-27T17:30:00-03:00',            // para la cuenta regresiva
   FECHA_LIMITE: '2027-01-31T23:59:59-03:00',
@@ -687,8 +704,8 @@ async function enviar(form, fam) {
   const abrir = () => {
     if (sobre.classList.contains('abriendo')) return;
     sobre.classList.add('abriendo');
-    setTimeout(() => { document.body.classList.remove('cerrado'); }, 700);
-    setTimeout(() => { sobre.remove(); }, 1500);
+    setTimeout(() => { document.body.classList.remove('cerrado'); }, 2700);
+    setTimeout(() => { sobre.remove(); }, 3400);
   };
   sobre.addEventListener('click', abrir);
   sobre.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
