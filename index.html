@@ -109,7 +109,11 @@
   button{width:100%;font:inherit;font-weight:600;font-size:1rem;padding:15px;border:0;border-radius:12px;background:var(--petroleo);color:#fff;cursor:pointer;letter-spacing:.03em}
   button:disabled{opacity:.6;cursor:wait}
   .badge{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;background:var(--arena);color:var(--petroleo);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;font-family:var(--sans)}
-  #copiar-alias{width:auto;padding:12px 28px}
+  .cuenta-datos{display:flex;flex-direction:column;gap:10px;margin:14px 0 10px}
+  .dato{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--arena);border-radius:12px;padding:10px 12px;text-align:left}
+  .dato small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+  .dato b{display:block;font-family:var(--serif);font-weight:500;color:var(--petroleo);font-size:1rem;overflow-wrap:anywhere}
+  .dato button{width:auto;flex:none;padding:10px 14px;font-size:.85rem;min-height:44px}
   .ig-usuario{font-family:var(--serif);font-weight:500;font-size:1.3rem;letter-spacing:.04em;color:var(--petroleo);margin:0 0 10px}
   .demo{background:#fff3cd;color:#6b5300;font-size:.82rem;padding:8px 12px;border-radius:8px;margin-bottom:16px;text-align:center}
 
@@ -258,9 +262,8 @@
     <h2>Un presente</h2>
     <div class="card center">
       <p id="regalo-texto"></p>
-      <p class="ig-usuario" id="regalo-alias"></p>
+      <div class="cuenta-datos" id="cuenta-datos"></div>
       <p class="muted" id="regalo-titular"></p>
-      <button type="button" class="btn" id="copiar-alias">Copiar alias</button>
     </div>
   </section>
 
@@ -298,8 +301,10 @@ const CONFIG = {
   FIESTA_LUGAR: 'Zhen Club de Playa, Costa del Este',
   FIESTA_HORA: 'a las 17:30 h',
   MAPA_QUERY: 'Zhen Club de Playa, Costa del Este, Buenos Aires',
-  REGALO_TEXTO: 'Tu presencia es nuestro mejor regalo. Si además querés hacernos un presente, podés hacerlo a este alias:',
-  ALIAS: 'BODASOLYPAO.PREX',                                       // alias para transferencias (vacío = la sección no aparece)
+  REGALO_TEXTO: 'Tu presencia es nuestro mejor regalo. Si además querés hacernos un presente, podés hacerlo a esta cuenta:',
+  ALIAS: 'BODASOLYPAO.PREX',
+  CVU: '0000013000032342708359',
+  CUENTA: 'Prex · Cuenta 34270835',                                       // alias para transferencias (vacío = la sección no aparece)
   ALIAS_TITULAR: 'A nombre de Solange Soledad López',                               // ej.: 'A nombre de Solange López'
   INSTAGRAM: 'solypaoboda',                                   // usuario del Instagram de la boda, sin @ (ej.: 'solypao.boda')
 
@@ -356,21 +361,23 @@ document.documentElement.style.setProperty('--delay-nombres', `${.15 + colores.l
 
 
 // Álbum
-// Regalo: alias para transferencias
+// Regalo: datos de la cuenta, cada uno con su botón de copiar
 {
-  const alias = (CONFIG.ALIAS || '').trim();
-  $('regalo').hidden = !alias;
-  if (alias) {
+  const datos = [['Alias', CONFIG.ALIAS], ['CVU', CONFIG.CVU]].filter(([, v]) => (v || '').trim());
+  $('regalo').hidden = !datos.length;
+  if (datos.length) {
     $('regalo-texto').textContent = CONFIG.REGALO_TEXTO;
-    $('regalo-alias').textContent = alias;
-    $('regalo-titular').textContent = CONFIG.ALIAS_TITULAR || '';
-    $('regalo-titular').hidden = !CONFIG.ALIAS_TITULAR;
-    const btn = $('copiar-alias');
-    btn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(alias); btn.textContent = '¡Copiado!'; }
-      catch { btn.textContent = 'Mantené apretado el alias para copiarlo'; }
-      setTimeout(() => { btn.textContent = 'Copiar alias'; }, 2500);
-    });
+    $('cuenta-datos').innerHTML = datos.map(([n, v], k) =>
+      `<div class="dato"><div><small>${n}</small><b>${esc(v)}</b></div><button type="button" data-k="${k}">Copiar</button></div>`).join('');
+    const pie = [CONFIG.ALIAS_TITULAR, CONFIG.CUENTA].filter(Boolean);
+    $('regalo-titular').innerHTML = pie.map(esc).join('<br>');
+    $('regalo-titular').hidden = !pie;
+    $('cuenta-datos').querySelectorAll('button').forEach(btn => btn.addEventListener('click', async () => {
+      const valor = datos[+btn.dataset.k][1];
+      try { await navigator.clipboard.writeText(valor); btn.textContent = '¡Copiado!'; }
+      catch { btn.textContent = 'Mantené apretado'; }
+      setTimeout(() => { btn.textContent = 'Copiar'; }, 2500);
+    }));
   }
 }
 
@@ -481,7 +488,7 @@ const grupo = (req, label, html, err = 'Elegí una opción.') =>
 function tarjeta(p, titulo, {menor = false, acompanante = false, vos = false} = {}) {
   return `
   <div class="card persona" id="${p}_card" hidden>
-    <h3>${titulo}${menor ? '<span class="badge">menor</span>' : ''}</h3>
+    <h3>${titulo}</h3>
     ${acompanante ? `
     <div class="grupo" data-req="${p}_nombre">
       <label class="field" for="${p}_nombre">Nombre y apellido</label>
