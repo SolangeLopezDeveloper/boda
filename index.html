@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sol y Pao · 27.02.2027</title>
+<meta name="description" content="Estamos construyendo algo para siempre. Sábado 27 de febrero de 2027, Costa del Este.">
+<meta property="og:title" content="Sol y Pao · 27.02.2027">
+<meta property="og:description" content="Estamos construyendo algo para siempre. Confirmá tu asistencia acá.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --petroleo:#0f4c5c; --petroleo-claro:#2a6f7f; --arena:#e8d9c0; --arena-oscura:#c9b28d;
+    --blanco:#fffdf8; --texto:#22343a; --muted:#5c6f74; --error:#b3412f;
+    --serif:'Cinzel',Georgia,serif; --sans:'Montserrat',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--texto);background:var(--arena);line-height:1.55;
+    background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:4px 4px}
+  .wrap{max-width:600px;margin:0 auto;padding:0 18px}
+  section{padding:56px 0}
+  h2{font-family:var(--sans);font-weight:300;font-size:1.25rem;letter-spacing:.22em;text-transform:uppercase;color:var(--petroleo);margin:0 0 8px;text-align:center;line-height:1.15}
+  h3{font-family:var(--serif);font-weight:500;font-size:1.25rem;margin:0 0 10px;color:var(--petroleo)}
+  .kicker{text-align:center;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;color:var(--petroleo-claro);margin:0 0 6px}
+  .lead{text-align:center;color:var(--muted);margin:0 auto 28px;max-width:440px}
+  .card{background:var(--blanco);border-radius:14px;padding:22px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(15,76,92,.08)}
+  .muted{color:var(--muted);font-size:.9rem}
+  .center{text-align:center}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:12px;background:var(--petroleo);color:#fff;letter-spacing:.02em}
+  .btn.sec{background:transparent;color:var(--petroleo);border:1px solid var(--petroleo)}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.on{opacity:1;transform:none}
+
+  /* ---------- Intro: 7 capas de arena ---------- */
+  .hero{position:relative;height:100svh;min-height:520px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:var(--arena)}
+  .capas{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
+  .capa{flex:1;transform:scaleY(0);transform-origin:bottom;animation:llenar .7s cubic-bezier(.3,.7,.4,1) forwards;
+    -webkit-mask:linear-gradient(#000,#000);
+    background-image:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.2px);background-size:5px 5px}
+  @keyframes llenar{to{transform:scaleY(1)}}
+  .hero-texto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    color:#fff;opacity:0;animation:aparecer 1.2s ease forwards;animation-delay:var(--delay-nombres);padding:0 20px}
+  .hero-texto::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(15,76,92,.72),rgba(15,76,92,.3) 75%);z-index:-1}
+  @keyframes aparecer{to{opacity:1}}
+  .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.8rem,13vw,4.5rem);margin:0;line-height:1.05;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+  .hero h1 i{display:block;font-style:normal;text-transform:lowercase;letter-spacing:.1em;font-size:.45em;margin:6px 0}
+  .hero .fecha{font-weight:300;letter-spacing:.42em;font-size:.85rem;margin-top:14px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+  .hero .flecha{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#fff;font-size:.8rem;letter-spacing:.15em;text-decoration:none;text-align:center}
+  .hero .flecha span{display:block;font-size:1.4rem;animation:bajar 1.6s ease-in-out infinite}
+  @keyframes bajar{50%{transform:translateY(6px)}}
+
+  /* ---------- Castillo que se dibuja ---------- */
+  .castillo svg{display:block;width:230px;margin:0 auto 14px}
+  .castillo .fino{stroke-width:.9}
+  .castillo .trazo{fill:none;stroke:var(--petroleo);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s ease}
+  .castillo.on .trazo{stroke-dashoffset:0}
+  .frase{font-family:var(--serif);font-weight:500;font-size:1.45rem;line-height:1.35;color:var(--petroleo);text-align:center;margin:0}
+
+  /* ---------- Cuenta regresiva ---------- */
+  .reloj{width:46px;height:74px;margin:0 auto 18px;position:relative}
+  .reloj svg{width:100%;height:100%}
+  .reloj .grano{animation:caer 1.2s linear infinite}
+  @keyframes caer{from{transform:translateY(0);opacity:1}to{transform:translateY(22px);opacity:0}}
+  .cuenta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+  .cuenta div{background:var(--blanco);border-radius:12px;padding:14px 4px;box-shadow:0 2px 10px rgba(15,76,92,.08)}
+  .cuenta b{display:block;font-family:var(--serif);font-size:2rem;font-weight:500;color:var(--petroleo);line-height:1}
+  .cuenta small{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+  /* ---------- Días ---------- */
+  .dia .cuando{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--petroleo-claro);margin:0 0 4px}
+  .dia ul{margin:8px 0 0;padding-left:18px}
+  .dia li{margin-bottom:4px}
+  .mapa{border:0;width:100%;height:240px;border-radius:12px;margin:14px 0 12px;background:var(--arena)}
+
+  /* ---------- Dress code ---------- */
+  .muestras{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .muestra{text-align:center;font-size:.7rem;color:var(--muted);width:56px}
+  .muestra i{display:block;width:42px;height:42px;border-radius:50%;margin:0 auto 6px;border:1px solid rgba(0,0,0,.08)}
+
+  /* ---------- Selector de personas ---------- */
+  .quien{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .quien input{position:absolute;opacity:0;pointer-events:none}
+  .quien label{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--arena-oscura);border-radius:10px;cursor:pointer;text-align:left}
+  .quien label::before{content:"";width:18px;height:18px;border:1.5px solid var(--petroleo);border-radius:5px;flex:none}
+  .quien input:checked + label{border-color:var(--petroleo);background:#eef5f6}
+  .quien input:checked + label::before{background:var(--petroleo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3.5 3.5L13 5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/14px no-repeat}
+  .quien input:focus-visible + label{outline:2px solid var(--petroleo-claro);outline-offset:2px}
+  .ofrece p{font-family:var(--serif);font-weight:500;font-size:1.1rem;color:var(--petroleo);margin:0 0 6px;line-height:1.3}
+  .quien small{margin-left:auto;white-space:nowrap;color:var(--petroleo-claro);font-size:.75rem}
+
+  /* ---------- Formulario ---------- */
+  label.field{display:block;font-size:.85rem;font-weight:500;margin:14px 0 6px}
+  select,input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--arena-oscura);border-radius:10px;background:#fff;color:var(--texto)}
+  textarea{resize:vertical;min-height:80px}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--petroleo-claro);border-color:transparent}
+  .toggle{display:flex;gap:8px;flex-wrap:wrap}
+  .toggle input{position:absolute;opacity:0;pointer-events:none}
+  .toggle label{flex:1;min-width:30%;text-align:center;padding:11px 8px;border:1px solid var(--arena-oscura);border-radius:10px;cursor:pointer;font-size:.9rem;user-select:none}
+  .toggle input:checked + label{background:var(--petroleo);border-color:var(--petroleo);color:#fff}
+  .toggle input:focus-visible + label{outline:2px solid var(--petroleo-claro);outline-offset:2px}
+  .detalle{display:none}
+  .detalle.visible{display:block}
+  .err{color:var(--error);font-size:.82rem;margin-top:6px;display:none}
+  .invalid .err{display:block}
+  button{width:100%;font:inherit;font-weight:600;font-size:1rem;padding:15px;border:0;border-radius:12px;background:var(--petroleo);color:#fff;cursor:pointer;letter-spacing:.03em}
+  button:disabled{opacity:.6;cursor:wait}
+  .badge{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;background:var(--arena);color:var(--petroleo);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;font-family:var(--sans)}
+  .ig-usuario{font-family:var(--serif);font-weight:500;font-size:1.3rem;letter-spacing:.04em;color:var(--petroleo);margin:0 0 10px}
+  .demo{background:#fff3cd;color:#6b5300;font-size:.82rem;padding:8px 12px;border-radius:8px;margin-bottom:16px;text-align:center}
+
+  footer{text-align:center;padding:40px 0 60px;color:var(--petroleo)}
+  footer p{font-family:var(--serif);font-size:1.3rem;letter-spacing:.12em;text-transform:uppercase;margin:0}
+
+  @media (prefers-reduced-motion:reduce){
+    .capa,.hero-texto{animation:none;transform:none;opacity:1}
+    .reveal{opacity:1;transform:none;transition:none}
+    .castillo .trazo{stroke-dashoffset:0;transition:none}
+    }
+</style>
+</head>
+<body>
+
+<!-- ================= INTRO ================= -->
+<header class="hero">
+  <div class="capas" id="capas"></div>
+  <div class="hero-texto">
+    <h1>Sol<i>y</i>Pao</h1>
+    <div class="fecha">27 · 02 · 2027</div>
+  </div>
+  <a class="flecha" href="#castillo">DESLIZÁ<span>⌄</span></a>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= CASTILLO ================= -->
+  <section id="castillo" class="castillo">
+    <svg viewBox="0 0 120 90" aria-label="Castillo de arena">
+      <g class="trazo-g">
+        <path class="trazo" pathLength="1" d="M26 72 L28 52 H42 L44 72"/>
+        <path class="trazo" pathLength="1" d="M48 72 L51 38 H69 L72 72"/>
+        <path class="trazo" pathLength="1" d="M76 72 L78 52 H92 L94 72"/>
+        <path class="trazo" pathLength="1" d="M51 38 v-5 h4 v5 M58 38 v-5 h4 v5 M65 38 v-5 h4 v5"/>
+        <path class="trazo" pathLength="1" d="M28 52 v-4 h4 v4 M38 52 v-4 h4 v4 M78 52 v-4 h4 v4 M88 52 v-4 h4 v4"/>
+        <path class="trazo fino" pathLength="1" d="M29 58 H41 M52 45 H68 M79 58 H91"/>
+        <path class="trazo" pathLength="1" d="M56 72 v-8 a4 4 0 0 1 8 0 v8"/>
+        <path class="trazo" pathLength="1" d="M14 72 H106"/>
+        <path class="trazo fino" pathLength="1" d="M22 82 c6-4 12-4 18 0 s12 4 18 0 12-4 18 0 12 4 18 0"/>
+      </g>
+    </svg>
+    <p class="frase reveal">Estamos construyendo algo para siempre</p>
+  </section>
+
+  <!-- ================= CUENTA REGRESIVA ================= -->
+  <section class="reveal">
+    <div class="reloj" aria-hidden="true">
+      <svg viewBox="0 0 46 74">
+        <path d="M4 3h38M4 71h38M8 3c0 18 15 24 15 34S8 52 8 71M38 3c0 18-15 24-15 34s15 15 15 34" fill="none" stroke="#0f4c5c" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M13 12h20c-2 8-10 13-10 18-0-5-8-10-10-18z" fill="#c9b28d"/>
+        <path d="M11 69c2-10 8-14 12-14s10 4 12 14z" fill="#c9b28d"/>
+        <circle class="grano" cx="23" cy="34" r="1.3" fill="#c9b28d"/>
+      </svg>
+    </div>
+    <p class="kicker">Faltan</p>
+    <div class="cuenta" id="cuenta">
+      <div><b id="cd-d">–</b><small>días</small></div>
+      <div><b id="cd-h">–</b><small>horas</small></div>
+      <div><b id="cd-m">–</b><small>min</small></div>
+      <div><b id="cd-s">–</b><small>seg</small></div>
+    </div>
+  </section>
+
+  <!-- ================= EL DÍA ================= -->
+  <section id="dia">
+    <p class="kicker">Cuándo y dónde</p>
+    <h2 class="reveal">El gran día</h2>
+
+    <div class="card dia reveal">
+      <p class="cuando">Sábado 27 de febrero de 2027</p>
+      <h3>Civil, ceremonia y fiesta</h3>
+      <ul>
+        <li><b>Dónde:</b> <span data-cfg="FIESTA_LUGAR"></span></li>
+        <li><b>Horario:</b> <span data-cfg="FIESTA_HORA"></span></li>
+      </ul>
+      <iframe class="mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa de Zhen Club de Playa" id="mapa"></iframe>
+      <div class="center"><a class="btn" id="como-llegar" target="_blank" rel="noopener">Cómo llegar</a></div>
+    </div>
+  </section>
+
+  <!-- ================= DRESS CODE ================= -->
+  <section id="dress">
+    <p class="kicker">Vestimenta</p>
+    <h2 class="reveal">Playa elegante</h2>
+
+    <div class="card reveal center">
+      <h3>Ellos: colores claros</h3>
+      <div class="muestras">
+        <div class="muestra"><i style="background:#ffffff"></i>Blanco</div>
+        <div class="muestra"><i style="background:#e6d8bd"></i>Beige</div>
+        <div class="muestra"><i style="background:#d6c09a"></i>Arena</div>
+        <div class="muestra"><i style="background:#b08d6a"></i>Marrón claro</div>
+      </div>
+    </div>
+
+    <div class="card reveal center">
+      <h3>Ellas: tonos de mar claros</h3>
+      <div class="muestras">
+        <div class="muestra"><i style="background:#7fbf9a"></i>Verde</div>
+        <div class="muestra"><i style="background:#5fc4b8"></i>Aguamarina</div>
+        <div class="muestra"><i style="background:#8fd0c4"></i>Verde agua</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ALOJAMIENTO ================= -->
+  <section id="pensamos" hidden>
+    <p class="kicker">Para vos</p>
+    <h2 class="reveal">Nosotros pensamos en todo</h2>
+    <div class="card reveal center">
+      <div id="ofrece" class="ofrece"></div>
+      <p class="muted" style="margin:12px 0 0">Contanos en la confirmación.</p>
+    </div>
+  </section>
+
+  <!-- ================= CONFIRMACIÓN ================= -->
+  <section id="confirmar">
+    <p class="kicker">RSVP</p>
+    <h2>Confirmá tu asistencia</h2>
+    <div id="demo" class="demo" hidden>Modo demo: los datos son de prueba y las respuestas no se guardan.</div>
+    <div id="app" class="card center"><p class="muted">Cargando tu invitación…</p></div>
+  </section>
+
+  <!-- ================= ÁLBUM ================= -->
+  <section id="instagram" class="reveal">
+    <p class="kicker">Compartí con nosotros</p>
+    <h2>Nuestro Instagram</h2>
+    <div class="card center">
+      <p class="ig-usuario" id="ig-usuario"></p>
+      <p>¿Te estás preparando para la boda? Mostranos cómo: subilo y etiquetanos.</p>
+      <p>Y el día de la boda, compartí tus fotos y videos etiquetándonos, así guardamos cada momento.</p>
+      <div id="ig-cta"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Sol <span style="text-transform:lowercase">y</span> Pao</p>
+  <small class="muted">27 · 02 · 2027 · Costa del Este</small>
+</footer>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — todo lo que hay que completar o cambiar está acá
+   ===================================================================== */
+const CONFIG = {
+  // URL de la Web App de Google Apps Script. Vacía = modo demo.
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxNP3QnRYvFQFi3cIsjynb9Qmxz7ntrfhRmXGTqNrbl6efBii2iXrBG8DwIlrA4Y0CA-g/exec',
+
+  EVENTO: '2027-02-27T17:30:00-03:00',            // para la cuenta regresiva
+  FECHA_LIMITE: '2027-01-31T23:59:59-03:00',
+  FECHA_LIMITE_TEXTO: 'domingo 31 de enero',
+
+  // ⚠️ Textos a confirmar
+  FIESTA_LUGAR: 'Zhen Club de Playa, Costa del Este',
+  FIESTA_HORA: 'a las 17:30 h',
+  MAPA_QUERY: 'Zhen Club de Playa, Costa del Este, Buenos Aires',
+  INSTAGRAM: 'solypaoboda',                                   // usuario del Instagram de la boda, sin @ (ej.: 'solypao.boda')
+
+  // Colores de las capas de la intro (de abajo hacia arriba)
+  COLORES: ['#1f9aa5', '#3a6ea5', '#8fd0c4', '#9cc9e0', '#5fb8c9', '#0f4c5c', '#fffdf8'],
+
+  TALLES: Array.from({length: 29}, (_, i) => 18 + i), // 18 a 46
+  MENUS: [
+    ['sin_restriccion', 'Sin restricciones'],
+    ['vegetariano', 'Vegetariano'],
+    ['sin_tacc', 'Sin TACC'],
+  ],
+};
+
+// Modo demo: ?i=DEMO (elige, familia directa), ?i=JUNTOS, ?i=LIBRE, ?i=SOLO
+const DEMOS = {
+  DEMO: {codigo: 'DEMO', familia: 'Ana', modo: 'elige',
+    ofrece: {alojamiento: 'casa', traslado: true, vestuario: true},
+    invitados: [{nombre: 'Ana', menor: false}, {nombre: 'Juan', menor: false}, {nombre: 'Lola', menor: true}]},
+  JUNTOS: {codigo: 'JUNTOS', familia: 'Pedro, Laura y Tomi', modo: 'juntos',
+    ofrece: {alojamiento: 'buscamos', traslado: true, vestuario: ['Tomi']},
+    invitados: [{nombre: 'Pedro', menor: false}, {nombre: 'Laura', menor: false}, {nombre: 'Tomi', menor: true}]},
+  LIBRE: {codigo: 'LIBRE', familia: 'Yuren · Familia Cardona', modo: 'libre', acompanantes: 4,
+    invitados: [{nombre: 'Yuren', menor: false}]},
+  SOLO: {codigo: 'SOLO', familia: 'Tomás', modo: 'individual', respondido: true,
+    invitados: [{nombre: 'Tomás', menor: false}]},
+};
+
+/* =====================================================================
+   PÁGINA
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Textos desde CONFIG
+document.querySelectorAll('[data-cfg]').forEach(el => el.textContent = CONFIG[el.dataset.cfg] || '');
+const q = encodeURIComponent(CONFIG.MAPA_QUERY);
+$('mapa').src = `https://www.google.com/maps?q=${q}&output=embed`;
+$('como-llegar').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+
+// Intro: 7 capas (desde abajo, en orden de la ceremonia)
+const colores = CONFIG.COLORES;
+$('capas').innerHTML = colores.map((c, i) =>
+  `<div class="capa" style="background-color:${c};animation-delay:${.15 + i * .22}s"></div>`).join('');
+document.documentElement.style.setProperty('--delay-nombres', `${.15 + colores.length * .22 + .3}s`);
+
+
+
+// Álbum
+// Instagram de la boda
+{
+  const ig = (CONFIG.INSTAGRAM || '').replace(/^@/, '').trim();
+  $('instagram').hidden = !ig;
+  if (ig) {
+    $('ig-usuario').textContent = '@' + ig;
+    $('ig-cta').innerHTML = `<a class="btn" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">Seguinos en Instagram</a>`;
+  }
+}
+
+// Animaciones al hacer scroll
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+}), {threshold: .25});
+document.querySelectorAll('.reveal, .castillo').forEach(el => io.observe(el));
+
+// Cuenta regresiva
+function tick() {
+  let ms = Math.max(0, new Date(CONFIG.EVENTO) - new Date());
+  const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+  const h = Math.floor(ms / 36e5);  ms -= h * 36e5;
+  const m = Math.floor(ms / 6e4);   ms -= m * 6e4;
+  $('cd-d').textContent = d;
+  $('cd-h').textContent = String(h).padStart(2, '0');
+  $('cd-m').textContent = String(m).padStart(2, '0');
+  $('cd-s').textContent = String(Math.floor(ms / 1e3)).padStart(2, '0');
+}
+tick(); setInterval(tick, 1000);
+
+/* =====================================================================
+   CONFIRMACIÓN (RSVP)
+   Cada invitación tiene un titular (la primera persona del grupo) que confirma.
+   Modos (columna "modo" de la hoja Invitados):
+     individual -> confirma solo él/ella
+     juntos     -> vienen todos o ninguno ("¿Vienen?"); datos de cada uno
+     elige      -> el titular tilda quién viene con él/ella
+     libre      -> el titular puede sumar acompañantes (hasta "acompanantes")
+   ===================================================================== */
+const app = $('app');
+const codigo = new URLSearchParams(location.search).get('i');
+const esDemo = !CONFIG.SCRIPT_URL;
+
+function mensaje(titulo, texto, extra = '') {
+  app.className = 'card center';
+  app.innerHTML = `<h3>${titulo}</h3><p class="muted">${texto}</p>${extra}`;
+}
+
+async function cargarFamilia() {
+  if (esDemo) { $('demo').hidden = false; return DEMOS[(codigo || 'DEMO').toUpperCase()] || DEMOS.DEMO; }
+  if (!codigo) throw new Error('sin_codigo');
+  const r = await fetch(`${CONFIG.SCRIPT_URL}?code=${encodeURIComponent(codigo)}`);
+  const data = await r.json();
+  if (!data.ok) throw new Error(data.error || 'no_encontrado');
+  return data;
+}
+
+const ofrecimientos = fam => Object.assign({alojamiento: '', traslado: false, vestuario: false}, fam.ofrece || {});
+const modoDe = fam => fam.modo || (fam.invitados.length > 1 ? 'juntos' : 'individual');
+
+function renderOfrece(fam) {
+  const of = ofrecimientos(fam), lineas = [];
+  if (of.alojamiento === 'casa') lineas.push('Te quedás en casa con nosotros.');
+  if (of.alojamiento === 'buscamos') lineas.push('¿Necesitás alojamiento? Te lo buscamos nosotros.');
+  if (of.traslado) lineas.push('¿Necesitás traslado? Lo organizamos nosotros.');
+  // vestuario: true (todos) o la lista de nombres a quienes se les cubre
+  const todos = fam.invitados.map(i => i.nombre);
+  const vest = of.vestuario === true ? todos : (Array.isArray(of.vestuario) ? of.vestuario : []);
+  if (vest.length && vest.length === todos.length) lineas.push(todos.length > 1 ? 'El vestuario corre por nuestra cuenta.' : 'Tu vestuario corre por nuestra cuenta.');
+  else if (vest.length) lineas.push(`El vestuario de ${vest.length > 1 ? vest.slice(0, -1).join(', ') + ' y ' + vest.slice(-1) : vest[0]} corre por nuestra cuenta.`);
+  $('pensamos').hidden = !lineas.length;
+  $('ofrece').innerHTML = lineas.map(l => `<p>${l}</p>`).join('');
+}
+
+function toggle(name, opciones) {
+  return `<div class="toggle">${opciones.map(([v, t], i) =>
+    `<input type="radio" id="${name}_${i}" name="${name}" value="${v}"><label for="${name}_${i}">${t}</label>`).join('')}</div>`;
+}
+
+const grupo = (req, label, html, err = 'Elegí una opción.') =>
+  `<div class="grupo" data-req="${req}"><label class="field">${label}</label>${html}<div class="err">${err}</div></div>`;
+
+// Tarjeta con los datos de una persona. p = prefijo único (p0, p1… listados; a0, a1… acompañantes)
+function tarjeta(p, titulo, {menor = false, acompanante = false, vos = false} = {}) {
+  return `
+  <div class="card persona" id="${p}_card" hidden>
+    <h3>${titulo}${menor ? '<span class="badge">menor</span>' : ''}</h3>
+    ${acompanante ? `
+    <div class="grupo" data-req="${p}_nombre">
+      <label class="field" for="${p}_nombre">Nombre y apellido</label>
+      <input type="text" id="${p}_nombre" name="${p}_nombre" maxlength="60">
+      <div class="err">Escribí el nombre.</div>
+    </div>` : ''}
+    <div class="grupo" data-req="${p}_menu">
+      <label class="field" for="${p}_menu">Comida</label>
+      <select id="${p}_menu" name="${p}_menu">
+        <option value="">Elegí una opción</option>
+        ${CONFIG.MENUS.map(([v,t]) => `<option value="${v}">${t}</option>`).join('')}
+      </select>
+      <div class="err">Elegí el menú.</div>
+    </div>
+    <div class="grupo" data-req="${p}_talle">
+      <label class="field" for="${p}_talle">${vos ? '¿Cuánto calzás?' : '¿Cuánto calza?'}</label>
+      <select id="${p}_talle" name="${p}_talle">
+        <option value="">Elegí el número</option>
+        ${CONFIG.TALLES.map(t => `<option value="${t}">${t}</option>`).join('')}
+      </select>
+      <div class="err">Elegí el número.</div>
+    </div>
+  </div>`;
+}
+
+function renderFormulario(fam) {
+  if (new Date() > new Date(CONFIG.FECHA_LIMITE))
+    return mensaje('La confirmación cerró', 'Si necesitás cambiar algo, escribinos por WhatsApp.');
+
+  const of = ofrecimientos(fam), modo = modoDe(fam);
+  const [titular, ...resto] = fam.invitados;
+  const plural = modo === 'juntos';
+  const v = plural ? 'Vienen' : 'Venís';
+  const max = modo === 'libre' ? Math.max(1, +fam.acompanantes || 1) : 0;
+
+  app.className = '';
+  app.innerHTML = `
+    <div class="card center">
+      <h3>¡Hola, ${esc(fam.familia)}!</h3>
+      ${fam.respondido ? '<p class="muted">Ya recibimos tu confirmación. Si querés cambiar algo, completala de nuevo y se reemplaza.</p>' : ''}
+      <p class="muted">Confirmá antes del ${CONFIG.FECHA_LIMITE_TEXTO}.</p>
+    </div>
+    <form id="rsvp" novalidate>
+      <div class="card">
+        ${grupo('fiesta', `¿${v} a la boda? (sábado 27/2)`,
+          toggle('fiesta', [['si', plural ? 'Sí, vamos' : 'Sí, voy'], ['no', plural ? 'No podemos' : 'No puedo']]))}
+        ${modo === 'elige' && resto.length ? `
+        <div id="con" hidden>
+          <label class="field">¿Quién viene con vos?</label>
+          <div class="quien" style="margin-top:0">
+            ${resto.map((inv, k) => `<input type="checkbox" id="q${k + 1}" data-idx="${k + 1}"><label for="q${k + 1}">${esc(inv.nombre)}</label>`).join('')}
+          </div>
+        </div>` : ''}
+        ${modo === 'libre' ? `
+        <div id="con" hidden>
+          ${grupo('acompana', '¿Venís con alguien?', toggle('acompana', [['si','Sí'],['no','No, voy solo/a']]))}
+          ${max > 1 ? `<div class="detalle" id="cuantos_wrap">${grupo('cuantos', '¿Con cuántas personas?',
+            `<select name="cuantos"><option value="">Elegí</option>${Array.from({length: max}, (_, k) => `<option value="${k + 1}">${k + 1}</option>`).join('')}</select>`)}</div>` : ''}
+        </div>` : ''}
+      </div>
+      ${fam.invitados.map((inv, k) => tarjeta(`p${k}`, esc(inv.nombre), {menor: inv.menor, vos: k === 0 && !plural})).join('')}
+      ${Array.from({length: max}, (_, k) => tarjeta(`a${k}`, max > 1 ? `Acompañante ${k + 1}` : 'Tu acompañante', {acompanante: true})).join('')}
+      <div class="card">
+        <h3>Algunos datos más</h3>
+        ${of.alojamiento ? `<div class="detalle si-va">${grupo('alojamiento', of.alojamiento === 'casa' ? '¿Te quedás en casa con nosotros?' : '¿Necesitás alojamiento?', toggle('alojamiento', [['si','Sí'],['no','No']]))}</div>` : ''}
+        ${of.traslado ? `<div class="detalle si-va">${grupo('traslado', '¿Necesitás traslado?', toggle('traslado', [['si','Sí'],['no','No']]))}</div>` : ''}
+        <label class="field" for="cancion">Una canción para la fiesta 🎶</label>
+        <input type="text" id="cancion" name="cancion" maxlength="120" placeholder="Tema y artista">
+        <label class="field" for="mensaje">Un mensaje para los novios <span class="muted">(opcional)</span></label>
+        <textarea id="mensaje" name="mensaje" maxlength="500"></textarea>
+      </div>
+      <button type="submit" id="enviar">Enviar confirmación</button>
+    </form>`;
+
+  const form = $('rsvp');
+  const actualizar = () => {
+    const s = estado(form, fam);
+    if ($('con')) $('con').hidden = !s.va;
+    if ($('cuantos_wrap')) $('cuantos_wrap').classList.toggle('visible', valor(form, 'acompana') === 'si');
+    form.querySelectorAll('.persona').forEach(c => c.hidden = !s.visibles.includes(c.id.replace('_card', '')));
+    form.querySelectorAll('.si-va').forEach(d => d.classList.toggle('visible', s.va));
+  };
+  form.addEventListener('change', e => { e.target.closest('.grupo')?.classList.remove('invalid'); actualizar(); });
+  form.addEventListener('submit', e => { e.preventDefault(); enviar(form, fam); });
+  actualizar();
+}
+
+const valor = (form, name) => { const el = form.elements[name]; return el ? (el.value || '').trim() : ''; };
+
+// Quién va y qué tarjetas se ven, según lo que se contestó
+function estado(form, fam) {
+  const modo = modoDe(fam);
+  const va = valor(form, 'fiesta') === 'si';
+  let visibles = [];
+  if (va) {
+    if (modo === 'juntos') visibles = fam.invitados.map((_, k) => `p${k}`);
+    else {
+      visibles = ['p0'];
+      if (modo === 'elige') form.querySelectorAll('.quien input:checked').forEach(cb => visibles.push(`p${cb.dataset.idx}`));
+      if (modo === 'libre' && valor(form, 'acompana') === 'si') {
+        const max = Math.max(1, +fam.acompanantes || 1);
+        const n = max > 1 ? +valor(form, 'cuantos') || 0 : 1;
+        for (let k = 0; k < n; k++) visibles.push(`a${k}`);
+      }
+    }
+  }
+  return {va, visibles};
+}
+
+function validar(form, fam) {
+  const of = ofrecimientos(fam), s = estado(form, fam);
+  let primero = null;
+  const marcar = (name, ok) => {
+    const g = form.querySelector(`[data-req="${name}"]`);
+    if (!g) return;
+    g.classList.toggle('invalid', !ok);
+    if (!ok && !primero) primero = g;
+  };
+  marcar('fiesta', !!valor(form, 'fiesta'));
+  if (s.va) {
+    if (modoDe(fam) === 'libre') {
+      marcar('acompana', !!valor(form, 'acompana'));
+      if (valor(form, 'acompana') === 'si') marcar('cuantos', !!valor(form, 'cuantos'));
+    }
+    s.visibles.forEach(p => {
+      if (p[0] === 'a') marcar(`${p}_nombre`, !!valor(form, `${p}_nombre`));
+      marcar(`${p}_menu`, !!valor(form, `${p}_menu`));
+      marcar(`${p}_talle`, !!valor(form, `${p}_talle`));
+    });
+    if (of.alojamiento) marcar('alojamiento', !!valor(form, 'alojamiento'));
+    if (of.traslado) marcar('traslado', !!valor(form, 'traslado'));
+  }
+  if (primero) primero.scrollIntoView({behavior: 'smooth', block: 'center'});
+  return !primero;
+}
+
+function armarRespuesta(form, fam) {
+  const s = estado(form, fam);
+  const datosDe = p => ({
+    menu: valor(form, `${p}_menu`),
+    calzado: valor(form, `${p}_talle`),
+  });
+  return {
+    codigo: fam.codigo,
+    fiesta: valor(form, 'fiesta'),
+    alojamiento: s.va ? valor(form, 'alojamiento') : '',
+    traslado: s.va ? valor(form, 'traslado') : '',
+    cancion: valor(form, 'cancion'),
+    mensaje: valor(form, 'mensaje'),
+    personas: [
+      // Todas las personas de la lista: vienen o no
+      ...fam.invitados.map((inv, k) => {
+        const viene = s.visibles.includes(`p${k}`);
+        return Object.assign({nombre: inv.nombre, acompanante: false, viene}, viene ? datosDe(`p${k}`) : {});
+      }),
+      // Acompañantes que sumó el titular
+      ...s.visibles.filter(p => p[0] === 'a').map(p =>
+        Object.assign({nombre: valor(form, `${p}_nombre`), acompanante: true, viene: true}, datosDe(p))),
+    ],
+  };
+}
+
+async function enviar(form, fam) {
+  if (!validar(form, fam)) return;
+  const datos = armarRespuesta(form, fam);
+  const btn = $('enviar');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    if (esDemo) {
+      console.log('Respuesta (demo):', JSON.stringify(datos));
+    } else {
+      // text/plain evita el preflight CORS de Apps Script
+      const r = await fetch(CONFIG.SCRIPT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(datos)});
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error);
+    }
+    const vienen = datos.personas.filter(p => p.viene).length;
+    mensaje(vienen ? '¡Gracias por confirmar! 🏖️' : 'Gracias por avisarnos',
+            vienen ? `¡Los esperamos! ${vienen === 1 ? 'Confirmaste 1 persona.' : `Confirmaste ${vienen} personas.`}` : 'Los vamos a extrañar.',
+            '<p class="muted">Si necesitás cambiar algo, volvé a abrir este link.</p>');
+    $('confirmar').scrollIntoView({behavior: 'smooth'});
+  } catch (err) {
+    btn.disabled = false; btn.textContent = 'Enviar confirmación';
+    alert('No se pudo enviar. Revisá tu conexión e intentá de nuevo.');
+  }
+}
+
+
+cargarFamilia().then(fam => {
+  renderOfrece(fam);
+  renderFormulario(fam);
+}).catch(err => {
+  if (err.message === 'sin_codigo' || err.message === 'no_encontrado')
+    mensaje('No encontramos tu invitación', 'Abrí el link exacto que te mandamos por WhatsApp.');
+  else
+    mensaje('Algo salió mal', 'Probá recargar la página en unos minutos.');
+});
+</script>
+</body>
+</html>
