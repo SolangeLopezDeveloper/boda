@@ -109,6 +109,7 @@
   button{width:100%;font:inherit;font-weight:600;font-size:1rem;padding:15px;border:0;border-radius:12px;background:var(--petroleo);color:#fff;cursor:pointer;letter-spacing:.03em}
   button:disabled{opacity:.6;cursor:wait}
   .badge{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;background:var(--arena);color:var(--petroleo);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;font-family:var(--sans)}
+  #copiar-alias{width:auto;padding:12px 28px}
   .ig-usuario{font-family:var(--serif);font-weight:500;font-size:1.3rem;letter-spacing:.04em;color:var(--petroleo);margin:0 0 10px}
   .demo{background:#fff3cd;color:#6b5300;font-size:.82rem;padding:8px 12px;border-radius:8px;margin-bottom:16px;text-align:center}
 
@@ -195,22 +196,40 @@
     <p class="kicker">Vestimenta</p>
     <h2 class="reveal">Playa elegante</h2>
 
-    <div class="card reveal center">
-      <h3>Ellos: colores claros</h3>
+    <div class="card reveal center" id="dress-honor" hidden>
+      <h3 id="dress-honor-titulo">Damas y caballeros de honor</h3>
+      <p class="muted" id="dress-honor-quienes"></p>
       <div class="muestras">
-        <div class="muestra"><i style="background:#ffffff"></i>Blanco</div>
-        <div class="muestra"><i style="background:#e6d8bd"></i>Beige</div>
-        <div class="muestra"><i style="background:#d6c09a"></i>Arena</div>
-        <div class="muestra"><i style="background:#b08d6a"></i>Marrón claro</div>
+        <div class="muestra"><i style="background:#1f2f5c"></i>Azul marino</div>
+        <div class="muestra"><i style="background:#2b5cab"></i>Azul Francia</div>
+        <div class="muestra"><i style="background:#141c33"></i>Azul noche</div>
       </div>
     </div>
 
-    <div class="card reveal center">
-      <h3>Ellas: tonos de mar claros</h3>
-      <div class="muestras">
-        <div class="muestra"><i style="background:#7fbf9a"></i>Verde</div>
-        <div class="muestra"><i style="background:#5fc4b8"></i>Aguamarina</div>
-        <div class="muestra"><i style="background:#8fd0c4"></i>Verde agua</div>
+    <div id="dress-general">
+      <div class="card reveal center">
+        <h3>Ellos: colores claros</h3>
+        <div class="muestras">
+          <div class="muestra"><i style="background:#ffffff"></i>Blanco</div>
+          <div class="muestra"><i style="background:#e6d8bd"></i>Beige</div>
+          <div class="muestra"><i style="background:#d6c09a"></i>Arena</div>
+          <div class="muestra"><i style="background:#b08d6a"></i>Marrón claro</div>
+          <div class="muestra"><i style="background:#8b6b4e"></i>Habano</div>
+        </div>
+      </div>
+
+      <div class="card reveal center">
+        <h3>Ellas: te sugerimos tonos pastel</h3>
+        <div class="muestras">
+          <div class="muestra"><i style="background:#f0c4cc"></i>Rosa</div>
+          <div class="muestra"><i style="background:#d9a5a5"></i>Rosa viejo</div>
+          <div class="muestra"><i style="background:#f2c6a6"></i>Durazno</div>
+          <div class="muestra"><i style="background:#f3a593"></i>Coral</div>
+          <div class="muestra"><i style="background:#d6a184"></i>Terracota</div>
+          <div class="muestra"><i style="background:#cdb8e0"></i>Lila</div>
+          <div class="muestra"><i style="background:#b9b4e6"></i>Lavanda</div>
+          <div class="muestra"><i style="background:#f4e29a"></i>Amarillo</div>
+        </div>
       </div>
     </div>
   </section>
@@ -234,6 +253,17 @@
   </section>
 
   <!-- ================= ÁLBUM ================= -->
+  <section id="regalo" class="reveal" hidden>
+    <p class="kicker">Regalos</p>
+    <h2>Un presente</h2>
+    <div class="card center">
+      <p id="regalo-texto"></p>
+      <p class="ig-usuario" id="regalo-alias"></p>
+      <p class="muted" id="regalo-titular"></p>
+      <button type="button" class="btn" id="copiar-alias">Copiar alias</button>
+    </div>
+  </section>
+
   <section id="instagram" class="reveal">
     <p class="kicker">Compartí con nosotros</p>
     <h2>Nuestro Instagram</h2>
@@ -258,7 +288,7 @@
    ===================================================================== */
 const CONFIG = {
   // URL de la Web App de Google Apps Script. Vacía = modo demo.
-  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxNP3QnRYvFQFi3cIsjynb9Qmxz7ntrfhRmXGTqNrbl6efBii2iXrBG8DwIlrA4Y0CA-g/exec',
+  SCRIPT_URL: '',
 
   EVENTO: '2027-02-27T17:30:00-03:00',            // para la cuenta regresiva
   FECHA_LIMITE: '2027-01-31T23:59:59-03:00',
@@ -268,6 +298,9 @@ const CONFIG = {
   FIESTA_LUGAR: 'Zhen Club de Playa, Costa del Este',
   FIESTA_HORA: 'a las 17:30 h',
   MAPA_QUERY: 'Zhen Club de Playa, Costa del Este, Buenos Aires',
+  REGALO_TEXTO: 'Tu presencia es nuestro mejor regalo. Si además querés hacernos un presente, podés hacerlo a este alias:',
+  ALIAS: 'BODASOLYPAO.PREX',                                       // alias para transferencias (vacío = la sección no aparece)
+  ALIAS_TITULAR: 'A nombre de Solange Soledad López',                               // ej.: 'A nombre de Solange López'
   INSTAGRAM: 'solypaoboda',                                   // usuario del Instagram de la boda, sin @ (ej.: 'solypao.boda')
 
   // Colores de las capas de la intro (de abajo hacia arriba)
@@ -286,6 +319,9 @@ const DEMOS = {
   DEMO: {codigo: 'DEMO', familia: 'Ana', modo: 'elige',
     ofrece: {alojamiento: 'casa', traslado: true, vestuario: true},
     invitados: [{nombre: 'Ana', menor: false}, {nombre: 'Juan', menor: false}, {nombre: 'Lola', menor: true}]},
+  HONOR: {codigo: 'HONOR', familia: 'Cucho y Katya', modo: 'juntos',
+    ofrece: {vestuario: ['Katya']},
+    invitados: [{nombre: 'Cucho', menor: false}, {nombre: 'Katya', menor: true, rol: 'dama'}]},
   JUNTOS: {codigo: 'JUNTOS', familia: 'Pedro, Laura y Tomi', modo: 'juntos',
     ofrece: {alojamiento: 'buscamos', traslado: true, vestuario: ['Tomi']},
     invitados: [{nombre: 'Pedro', menor: false}, {nombre: 'Laura', menor: false}, {nombre: 'Tomi', menor: true}]},
@@ -293,6 +329,10 @@ const DEMOS = {
     invitados: [{nombre: 'Yuren', menor: false}]},
   SOLO: {codigo: 'SOLO', familia: 'Tomás', modo: 'individual', respondido: true,
     invitados: [{nombre: 'Tomás', menor: false}]},
+  DAMA: {codigo: 'DAMA', familia: 'Barby', modo: 'libre', acompanantes: 1,
+    invitados: [{nombre: 'Barby', menor: false, rol: 'dama'}]},
+  DAMASOLA: {codigo: 'DAMASOLA', familia: 'Sofía', modo: 'individual',
+    invitados: [{nombre: 'Sofía', menor: false, rol: 'dama'}]},
 };
 
 /* =====================================================================
@@ -316,6 +356,24 @@ document.documentElement.style.setProperty('--delay-nombres', `${.15 + colores.l
 
 
 // Álbum
+// Regalo: alias para transferencias
+{
+  const alias = (CONFIG.ALIAS || '').trim();
+  $('regalo').hidden = !alias;
+  if (alias) {
+    $('regalo-texto').textContent = CONFIG.REGALO_TEXTO;
+    $('regalo-alias').textContent = alias;
+    $('regalo-titular').textContent = CONFIG.ALIAS_TITULAR || '';
+    $('regalo-titular').hidden = !CONFIG.ALIAS_TITULAR;
+    const btn = $('copiar-alias');
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(alias); btn.textContent = '¡Copiado!'; }
+      catch { btn.textContent = 'Mantené apretado el alias para copiarlo'; }
+      setTimeout(() => { btn.textContent = 'Copiar alias'; }, 2500);
+    });
+  }
+}
+
 // Instagram de la boda
 {
   const ig = (CONFIG.INSTAGRAM || '').replace(/^@/, '').trim();
@@ -374,6 +432,28 @@ async function cargarFamilia() {
 
 const ofrecimientos = fam => Object.assign({alojamiento: '', traslado: false, vestuario: false}, fam.ofrece || {});
 const modoDe = fam => fam.modo || (fam.invitados.length > 1 ? 'juntos' : 'individual');
+
+function renderVestimenta(fam) {
+  const conRol = fam.invitados.filter(i => i.rol === 'dama' || i.rol === 'caballero');
+  // Los acompañantes que suma el titular (modo libre) no tienen rol: ven la vestimenta general
+  const libre = modoDe(fam) === 'libre' && (+fam.acompanantes || 0) > 0;
+  const sinRol = fam.invitados.length - conRol.length + (libre ? 1 : 0);
+  const varios = fam.invitados.length > 1 || libre;
+  $('dress-honor').hidden = !conRol.length;
+  $('dress-general').hidden = conRol.length > 0 && sinRol === 0;
+  if (conRol.length) {
+    const damas = conRol.some(i => i.rol === 'dama'), caballeros = conRol.some(i => i.rol === 'caballero');
+    $('dress-honor-titulo').textContent = damas && caballeros ? 'Damas y caballeros de honor'
+      : damas ? (conRol.length > 1 ? 'Damas de honor' : 'Dama de honor')
+      : (conRol.length > 1 ? 'Caballeros de honor' : 'Caballero de honor');
+    // En invitaciones con varias personas, se aclara quién va de azul
+    const nombres = conRol.map(i => i.nombre);
+    $('dress-honor-quienes').textContent = varios
+      ? (nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres.slice(-1) : nombres[0])
+      : '';
+    $('dress-honor-quienes').hidden = !varios;
+  }
+}
 
 function renderOfrece(fam) {
   const of = ofrecimientos(fam), lineas = [];
@@ -591,6 +671,7 @@ async function enviar(form, fam) {
 
 
 cargarFamilia().then(fam => {
+  renderVestimenta(fam);
   renderOfrece(fam);
   renderFormulario(fam);
 }).catch(err => {
