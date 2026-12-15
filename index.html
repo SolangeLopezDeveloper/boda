@@ -168,6 +168,9 @@
   .paleta{margin-top:18px}
   .paleta:first-child{margin-top:6px}
   .paleta h3{margin-bottom:2px}
+  .libre{font-family:var(--serif);font-size:1.05rem;color:var(--petroleo);margin:6px 0 0}
+  .quien.menu{margin-top:4px}
+  .sobre-nombre.esperando{animation:latido 1.4s ease-in-out infinite}
 </style>
 </head>
 <body class="cerrado">
@@ -184,7 +187,7 @@
         <path d="M56 72 v-8 a4 4 0 0 1 8 0 v8"/><path d="M14 72 H106"/>
       </svg>
         <p class="sobre-para">Para</p>
-        <p class="sobre-nombre" id="sobre-nombre">&nbsp;</p>
+        <p class="sobre-nombre esperando" id="sobre-nombre">· · ·</p>
       </div>
       <div class="sobre-cara sobre-dorso">
         <div class="sobre-carta">SOL y PAO</div>
@@ -314,6 +317,7 @@ const CONFIG = {
   PALETAS: {
     azules: {titulo: 'Damas y caballeros de honor', colores: [['Azul marino','#1f2f5c'],['Azul Francia','#2b5cab'],['Azul noche','#141c33']]},
     ellos:  {titulo: 'Ellos: colores claros', colores: [['Blanco','#ffffff'],['Beige','#e6d8bd'],['Arena','#d6c09a'],['Marrón claro','#b08d6a'],['Habano','#8b6b4e']]},
+    madrina: {titulo: 'Madrina', texto: 'Elegí el look que más te guste: queremos que ese día te sientas vos.'},
     ellas:  {titulo: 'Ellas: te sugerimos tonos pastel', colores: [['Rosa','#f0c4cc'],['Rosa viejo','#d9a5a5'],['Durazno','#f2c6a6'],['Coral','#f3a593'],['Terracota','#d6a184'],['Lila','#cdb8e0'],['Lavanda','#b9b4e6'],['Amarillo','#f4e29a']]},
   },
   ROLES: {
@@ -323,6 +327,7 @@ const CONFIG = {
     acompanante_pao: {paleta: 'ellas'},   // Beatriz
     invitado:        {paleta: 'ellos'},
     invitada:        {paleta: 'ellas'},
+    madrina:         {paleta: 'madrina'},  // Gimena y May: eligen libremente
   },
   FIESTA_LUGAR: 'Zhen Club de Playa, Costa del Este',
   FIESTA_HORA: '17:30 h',
@@ -338,10 +343,12 @@ const CONFIG = {
   COLORES: ['#1f9aa5', '#3a6ea5', '#8fd0c4', '#9cc9e0', '#5fb8c9', '#0f4c5c', '#fffdf8'],
 
   TALLES: Array.from({length: 29}, (_, i) => 18 + i), // 18 a 46
-  MENUS: [
+  MENUS: [   // la primera es excluyente; la última abre un campo para escribir
     ['sin_restriccion', 'Sin restricciones'],
     ['vegetariano', 'Vegetariano'],
-    ['sin_tacc', 'Sin TACC'],
+    ['vegano', 'Vegano'],
+    ['sin_tacc', 'Sin TACC (celíaco)'],
+    ['otros', 'Otros <small>alergias, diabetes, hipertensión…</small>'],
   ],
 };
 
@@ -464,10 +471,8 @@ async function cargarFamilia() {
   return data;
 }
 
-// Lo acordado en persona (casa, traslado, vestuario) no se muestra en la invitación.
-// Solo se pregunta por alojamiento a quienes tienen "buscamos" y nada más acordado.
-const preguntaAlojamiento = of => of.alojamiento === 'buscamos' && !of.traslado &&
-  !(Array.isArray(of.vestuario) ? of.vestuario.length : of.vestuario);
+// Lo acordado en persona no se muestra. Se pregunta por alojamiento solo si la columna dice "buscamos".
+const preguntaAlojamiento = of => of.alojamiento === 'buscamos';
 const ofrecimientos = fam => Object.assign({alojamiento: '', traslado: false, vestuario: false}, fam.ofrece || {});
 const modoDe = fam => fam.modo || (fam.invitados.length > 1 ? 'juntos' : 'individual');
 
@@ -486,7 +491,7 @@ function renderVestimenta(form, fam) {
     (grupos[r.paleta] = grupos[r.paleta] || []).push(x.nombre);
     (roles[r.paleta] = roles[r.paleta] || []).push(x.rol);
   });
-  const claves = ['azules', 'ellos', 'ellas'].filter(k => grupos[k]);
+  const claves = ['madrina', 'azules', 'ellos', 'ellas'].filter(k => grupos[k]);
   box.hidden = !claves.length;
   if (!claves.length) return;
   const varias = personas.length > 1;
@@ -497,9 +502,10 @@ function renderVestimenta(form, fam) {
       const d = roles[k].filter(r => r === 'dama').length, c = roles[k].filter(r => r === 'caballero').length;
       titulo = d && c ? 'Damas y caballeros de honor' : d ? (d > 1 ? 'Damas de honor' : 'Dama de honor') : (c > 1 ? 'Caballeros de honor' : 'Caballero de honor');
     }
+    if (k === 'madrina') titulo = grupos[k].length > 1 ? 'Madrinas' : 'Madrina';
     const quienes = varias ? `<p class="muted">${esc(lista(grupos[k]))}</p>` : '';
     return `<div class="paleta"><h3>${titulo}</h3>${quienes}
-      <div class="muestras">${P[k].colores.map(([n, c]) => `<div class="muestra"><i style="background:${c}"></i>${n}</div>`).join('')}</div></div>`;
+      ${P[k].colores ? `<div class="muestras">${P[k].colores.map(([n, c]) => `<div class="muestra"><i style="background:${c}"></i>${n}</div>`).join('')}</div>` : `<p class="libre">${P[k].texto}</p>`}</div>`;
   }).join('');
 }
 
@@ -524,12 +530,14 @@ function tarjeta(p, titulo, {menor = false, acompanante = false, vos = false} = 
       <div class="err">Escribí el nombre.</div>
     </div>` : ''}
     <div class="grupo" data-req="${p}_menu">
-      <label class="field" for="${p}_menu">Comida</label>
-      <select id="${p}_menu" name="${p}_menu">
-        <option value="">Elegí una opción</option>
-        ${CONFIG.MENUS.map(([v,t]) => `<option value="${v}">${t}</option>`).join('')}
-      </select>
-      <div class="err">Elegí el menú.</div>
+      <label class="field">Comida</label>
+      <div class="quien menu" data-p="${p}">
+        ${CONFIG.MENUS.map(([v, txt]) => `<input type="checkbox" id="${p}_m_${v}" name="${p}_m" value="${v}"><label for="${p}_m_${v}">${txt}</label>`).join('')}
+      </div>
+      <div class="detalle" id="${p}_otros_wrap">
+        <input type="text" id="${p}_otros" name="${p}_otros" maxlength="120" placeholder="Contanos cuál (por ejemplo: alergia al maní)">
+      </div>
+      <div class="err">Elegí al menos una opción y, si tildaste Otros, contanos cuál.</div>
     </div>
     <div class="grupo" data-req="${p}_talle">
       <label class="field" for="${p}_talle">${vos ? '¿Cuánto calzás?' : '¿Cuánto calza?'}</label>
@@ -541,6 +549,10 @@ function tarjeta(p, titulo, {menor = false, acompanante = false, vos = false} = 
     </div>
   </div>`;
 }
+
+// Dentro de la tarjeta: nombres de la columna "nombre" (todos si vienen juntos; si no, el titular)
+const unir = ns => ns.reduce((t, n, k, a) => t + (k === 0 ? '' : k === a.length - 1 ? ' y ' : ', ') + n, '');
+const saludo = fam => modoDe(fam) === 'juntos' ? unir(fam.invitados.map(i => i.nombre)) : fam.invitados[0].nombre;
 
 function renderFormulario(fam) {
   if (new Date() > new Date(CONFIG.FECHA_LIMITE))
@@ -555,7 +567,7 @@ function renderFormulario(fam) {
   app.className = '';
   app.innerHTML = `
     <div class="card center">
-      <h3>¡Hola, ${esc(fam.familia)}!</h3>
+      <h3>¡Hola, ${esc(saludo(fam))}!</h3>
       ${fam.respondido ? '<p class="muted">Ya recibimos tu confirmación. Si querés cambiar algo, completala de nuevo y se reemplaza.</p>' : ''}
       <p class="muted">Confirmá antes del ${CONFIG.FECHA_LIMITE_TEXTO}.</p>
     </div>
@@ -605,10 +617,28 @@ function renderFormulario(fam) {
     renderVestimenta(form, fam);
   };
   form.addEventListener('input', e => { if (e.target.name && e.target.name.endsWith('_nombre')) renderVestimenta(form, fam); });
+  form.addEventListener('change', e => {
+    const cb = e.target;
+    if (cb.name && cb.name.endsWith('_m')) {
+      const p = cb.name.slice(0, -2), todos = form.querySelectorAll(`input[name="${p}_m"]`);
+      if (cb.checked && cb.value === CONFIG.MENUS[0][0]) todos.forEach(x => { if (x !== cb) x.checked = false; });
+      else if (cb.checked) todos[0].checked = false;
+      $(`${p}_otros_wrap`).classList.toggle('visible', menusDe(form, p).includes('otros'));
+    }
+  });
   form.addEventListener('change', e => { e.target.closest('.grupo')?.classList.remove('invalid'); actualizar(); });
   form.addEventListener('submit', e => { e.preventDefault(); enviar(form, fam); });
   actualizar();
 }
+
+// Comida: lo tildado, en texto ("Vegetariano, Otros: alergia al maní")
+const menusDe = (form, p) => [...form.querySelectorAll(`input[name="${p}_m"]:checked`)].map(cb => cb.value);
+function menuTexto(form, p) {
+  return menusDe(form, p).map(v => v === 'otros'
+    ? `Otros: ${valor(form, `${p}_otros`)}`
+    : CONFIG.MENUS.find(m => m[0] === v)[1]).join(', ');
+}
+const menuOk = (form, p) => { const m = menusDe(form, p); return m.length > 0 && (!m.includes('otros') || !!valor(form, `${p}_otros`)); };
 
 const valor = (form, name) => { const el = form.elements[name]; return el ? (el.value || '').trim() : ''; };
 
@@ -621,7 +651,7 @@ function estado(form, fam) {
     if (modo === 'juntos') visibles = fam.invitados.map((_, k) => `p${k}`);
     else {
       visibles = ['p0'];
-      if (modo === 'elige') form.querySelectorAll('.quien input:checked').forEach(cb => visibles.push(`p${cb.dataset.idx}`));
+      if (modo === 'elige') form.querySelectorAll('#con .quien input:checked').forEach(cb => visibles.push(`p${cb.dataset.idx}`));
       if (modo === 'libre' && valor(form, 'acompana') === 'si') {
         const max = Math.max(1, +fam.acompanantes || 1);
         const n = max > 1 ? +valor(form, 'cuantos') || 0 : 1;
@@ -649,7 +679,7 @@ function validar(form, fam) {
     }
     s.visibles.forEach(p => {
       if (p[0] === 'a') { marcar(`${p}_rol`, !!valor(form, `${p}_rol`)); marcar(`${p}_nombre`, !!valor(form, `${p}_nombre`)); }
-      marcar(`${p}_menu`, !!valor(form, `${p}_menu`));
+      marcar(`${p}_menu`, menuOk(form, p));
       marcar(`${p}_talle`, !!valor(form, `${p}_talle`));
     });
     if (preguntaAlojamiento(of)) marcar('alojamiento', !!valor(form, 'alojamiento'));
@@ -661,7 +691,7 @@ function validar(form, fam) {
 function armarRespuesta(form, fam) {
   const s = estado(form, fam);
   const datosDe = p => ({
-    menu: valor(form, `${p}_menu`),
+    menu: menuTexto(form, p),
     calzado: valor(form, `${p}_talle`),
   });
   return {
@@ -728,11 +758,32 @@ async function enviar(form, fam) {
   sobre.addEventListener('touchmove', e => { if (y0 !== null && Math.abs(e.touches[0].clientY - y0) > 40) abrir(); }, {passive: true});
 }
 
+// Nombre del sobre al instante: tabla encriptada (cada nombre se descifra solo con su código).
+// Después se reemplaza por el de la planilla. Se regenera cuando cambian las invitaciones.
+const SOBRES = {"0bbdd4b9e8d61c9e":"rS4sY9xAx8UGMYnBLDmil3PDZiwXKOtckvDKTClTrmooP/c=","b37baa736c7db5d3":"oCCOBkPFg2N6sonh0bX7E2VXadqlPm+sB/fM8yZkPd1EnvSX","763a925039185621":"ZcJe2INJ7F/9JDNAJjo6n2aXm2I084Wvg4uDqlex2YwuqjI=","30ee2b5dc1a47683":"m7BeghUXKnktlacf0IpUEgP1pXMdP6EXwML/pwxtkkXvCg==","b4ebb37dcad4268f":"MQjwgDVwEBOMNRqy+JlF7xDaVjq8CioiSgDQBPiF8diJaA==","7814227ac8da9e72":"nHKbI+9N8Wg1aC58P3wM8PrxvjwgCzp7qbGetiNhH04fX0FhYKSdCUTHfkW4xSkJniF9948=","d592bd7bf6853096":"6tkI5z5rIVQcl/xcPIuvHNbIbND/ZU8uGH9UD7MkqEXM","07aefb681fe31e54":"XBJ1XxdGTqls03fE8f1h3FfcuQ773eSv5I7e25LSzOAUZ8bkUsC17CQ=","f4ed098fc5371d2a":"pu50DdjFIT8DIFTZoPXrPMhUGYHvzD0UR9fvb1n87A==","874d309daf6e1497":"AwA0as/AGTFRAyAPgWiuws52nh1Sm/VCPSX50FYYlhQRyA==","1d3e24de5727f9d0":"k2kLDLzJYa16Kx63+0DtVRRqVbCsaGgRavdFA39c6VNGZ/Pb5s+tQZWsAwA4MdHSRf8=","f00528f9292768f3":"pm2zqmMjgBOsepCHVfwQy8llYFbBAnCtnANm5fikeOj0eTHLdcGfYO/EV3wNwJc=","65814896676be00c":"vcwuubH/kPzzxLVw1v/REGmg+tcA+3fy865kzDAhZuAO","7cead375e24639fb":"6RB82VHDcrrU4qZd94sIlnnTE9lffZCt2WBojMnvCn2HuA==","dacb8394f32e7782":"oFXLJ4fOrhA2fL8heLvowBPtoqVt8619rKzoAK0bGbGLZms=","aac9bb5b7e803f9a":"tM/8QUDjFUm+pPYqHE3Qz0sXKt9IFiM5h/bAaK2Or0IxI0EN3oTn+a4mWGd4m8gV22M=","68b0a822c9550694":"Lly7mbjufSqW2RPMGdyU3Ve6s1/FWM02BC7gMi+mfM8ZWgGKGQ==","cdd644d56151123a":"CP3sSNFzIiISEQUqOttKzc3vI1SfGZWtrPg7aEJdJ6gdw0JJ","fd561b87915475fa":"ZKDz17bNUdxJ20mgeBG2cM+UXANKE7Zh+HanhEbOvw==","876e47d8f87f6adc":"rXHj4O3NNeR4AoDAimiexxHl/pER58pl8y0n+hkLQDk=","378b25a4616dfe27":"2EmitXeDpmPWWPYURJwCk1OvlgP5h2kWKyni2DrQ42k=","66aa2fb63de86127":"ahpLfkgTxUrlD6Kivk+gCp9DJD2mxq3QJiRDQ6EMEn4GqRKlrNY=","c22942860f2027de":"PJJFdTqfFa7HUEViBymbEJ9Ra9oNQeEAxrAHBbHiZ5w=","793d40899fc42096":"N6+hU/KuiMBOHTPnRanH2Z7T32EN/9AbHovCKooir+v9","26a5885f74002aa6":"y9HuJsb3IRQ0rPcEZtHjQqta24iLIwebgr3ELCKcNebm","40a605583e40656b":"HejSP6ad879MY+OdtUa9iEAT9wsAgHRlzyQdjZSYsMw=","903d345c05016317":"l8aTs1Bx/r5/epHadEVZoLcsgdpzv+HxyDBFhRMvjJyoz3OVHA==","bd05b47574a88dee":"ZA1toKVND+pLO2B6fEB2t7BYWnS9y2c65+51YHg7K6PBP8KrNuQSKZ9LL0pCHmQs67H0","ab6f84db87e19230":"v63vPubPUASz6eSAfXezsZSMzPbMQN/p4lo/uH0zgFGRK1SgHA7RHJs=","689c636db424dfbf":"XfaPdYUGTn/1Z4PkZqpvLEUWIahRfte1J2elaVMhwNz6","0240d7cd04a100eb":"Coh/wBpIV2rJe6QLQch+d8BxZLlK5LTA26+TKrZMQJlW/0Q="};
+async function nombreRapido(c) {
+  try {
+    const enc = new TextEncoder(), sub = crypto.subtle;
+    const hash = async s => [...new Uint8Array(await sub.digest('SHA-256', enc.encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    const dato = SOBRES[await hash('boda|' + c)];
+    if (!dato) return '';
+    const b = Uint8Array.from(atob(dato), x => x.charCodeAt(0));
+    const key = await sub.importKey('raw', await sub.digest('SHA-256', enc.encode('sobre|' + c)), 'AES-GCM', false, ['decrypt']);
+    return new TextDecoder().decode(await sub.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12)));
+  } catch (e) { return ''; }
+}
+const ponerNombre = n => { if (n) { $('sobre-nombre').textContent = n; $('sobre-nombre').classList.remove('esperando'); } };
+if (codigo && !esDemo) {
+  try { ponerNombre(localStorage.getItem('sobre_' + codigo)); } catch (e) {}
+  nombreRapido(codigo.toUpperCase()).then(n => { if ($('sobre-nombre').classList.contains('esperando')) ponerNombre(n); });
+}
+
 cargarFamilia().then(fam => {
-  $('sobre-nombre').textContent = fam.familia;
+  ponerNombre(fam.familia);
+  try { localStorage.setItem('sobre_' + codigo, fam.familia); } catch (e) {}
   renderFormulario(fam);
 }).catch(err => {
-  $('sobre-nombre').textContent = 'Vos';
+  if ($('sobre-nombre').classList.contains('esperando')) ponerNombre('Vos');
   if (err.message === 'sin_codigo' || err.message === 'no_encontrado')
     mensaje('No encontramos tu invitación', 'Abrí el link exacto que te mandamos por WhatsApp.');
   else
