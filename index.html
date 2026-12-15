@@ -165,6 +165,9 @@
     .reveal{opacity:1;transform:none;transition:none}
     .castillo .trazo{stroke-dashoffset:0;transition:none}
     }
+  .paleta{margin-top:18px}
+  .paleta:first-child{margin-top:6px}
+  .paleta h3{margin-bottom:2px}
 </style>
 </head>
 <body class="cerrado">
@@ -254,12 +257,6 @@
     </div>
   </section>
 
-  <!-- ================= DRESS CODE ================= -->
-  <section id="dress">
-    <p class="kicker">Vestimenta</p>
-    <h2 class="reveal">Playa elegante</h2>
-    <div id="dress-tarjetas"></div>
-  </section>
 
 
   <!-- ================= CONFIRMACIÓN ================= -->
@@ -474,30 +471,34 @@ const preguntaAlojamiento = of => of.alojamiento === 'buscamos' && !of.traslado 
 const ofrecimientos = fam => Object.assign({alojamiento: '', traslado: false, vestuario: false}, fam.ofrece || {});
 const modoDe = fam => fam.modo || (fam.invitados.length > 1 ? 'juntos' : 'individual');
 
-function renderVestimenta(fam) {
-  const P = CONFIG.PALETAS, R = CONFIG.ROLES;
-  const grupos = {};                                   // paleta -> nombres
-  const sumar = (paleta, nombre) => (grupos[paleta] = grupos[paleta] || []).push(nombre);
-  fam.invitados.forEach(i => {
-    const rol = R[(i.rol || '').toLowerCase()];
-    if (rol) sumar(rol.paleta, i.nombre);
-    else { console.warn('Sin rol:', i.nombre); sumar('ellos', i.nombre); sumar('ellas', i.nombre); }
+// Vestimenta: solo la de quienes confirman que van (rol de la planilla; los acompañantes libres eligen él/ella)
+function renderVestimenta(form, fam) {
+  const box = $('vestimenta');
+  if (!box) return;
+  const P = CONFIG.PALETAS, R = CONFIG.ROLES, s = estado(form, fam);
+  const personas = s.visibles.map(p => p[0] === 'p'
+    ? {nombre: fam.invitados[+p.slice(1)].nombre, rol: (fam.invitados[+p.slice(1)].rol || '').toLowerCase()}
+    : {nombre: valor(form, `${p}_nombre`) || 'tu acompañante', rol: valor(form, `${p}_rol`)});
+  const grupos = {}, roles = {};
+  personas.forEach(x => {
+    const r = R[x.rol];
+    if (!r) { if (x.rol) console.warn('Rol desconocido:', x.nombre, x.rol); else if (x.nombre !== 'tu acompañante' && !/^a\d/.test(x.nombre)) console.warn('Sin rol en la planilla:', x.nombre); return; }
+    (grupos[r.paleta] = grupos[r.paleta] || []).push(x.nombre);
+    (roles[r.paleta] = roles[r.paleta] || []).push(x.rol);
   });
-  // Los acompañantes que suma el titular no están en la planilla: ven las dos paletas generales
-  const libre = modoDe(fam) === 'libre' && (+fam.acompanantes || 0) > 0;
-  if (libre) { sumar('ellos', 'tu acompañante'); sumar('ellas', 'tu acompañante'); }
-  const varias = fam.invitados.length > 1 || libre;
-  const lista = ns => [...new Set(ns)].reduce((t, n, k, a) => t + (k === 0 ? '' : k === a.length - 1 ? ' y ' : ', ') + n, '');
-
-  $('dress-tarjetas').innerHTML = ['azules', 'ellos', 'ellas'].filter(k => grupos[k]).map(k => {
+  const claves = ['azules', 'ellos', 'ellas'].filter(k => grupos[k]);
+  box.hidden = !claves.length;
+  if (!claves.length) return;
+  const varias = personas.length > 1;
+  const lista = ns => ns.reduce((t, n, k, a) => t + (k === 0 ? '' : k === a.length - 1 ? ' y ' : ', ') + n, '');
+  $('vestimenta-tarjetas').innerHTML = claves.map(k => {
     let titulo = P[k].titulo;
-    if (k === 'azules') {                              // título según quiénes son
-      const roles = fam.invitados.filter(i => R[i.rol] && R[i.rol].paleta === 'azules').map(i => i.rol);
-      const d = roles.filter(r => r === 'dama').length, c = roles.filter(r => r === 'caballero').length;
+    if (k === 'azules') {
+      const d = roles[k].filter(r => r === 'dama').length, c = roles[k].filter(r => r === 'caballero').length;
       titulo = d && c ? 'Damas y caballeros de honor' : d ? (d > 1 ? 'Damas de honor' : 'Dama de honor') : (c > 1 ? 'Caballeros de honor' : 'Caballero de honor');
     }
     const quienes = varias ? `<p class="muted">${esc(lista(grupos[k]))}</p>` : '';
-    return `<div class="card reveal on center"><h3>${titulo}</h3>${quienes}
+    return `<div class="paleta"><h3>${titulo}</h3>${quienes}
       <div class="muestras">${P[k].colores.map(([n, c]) => `<div class="muestra"><i style="background:${c}"></i>${n}</div>`).join('')}</div></div>`;
   }).join('');
 }
@@ -516,6 +517,7 @@ function tarjeta(p, titulo, {menor = false, acompanante = false, vos = false} = 
   <div class="card persona" id="${p}_card" hidden>
     <h3>${titulo}</h3>
     ${acompanante ? `
+    ${grupo(`${p}_rol`, '¿Es él o ella?', toggle(`${p}_rol`, [['invitado','Él'],['invitada','Ella']]))}
     <div class="grupo" data-req="${p}_nombre">
       <label class="field" for="${p}_nombre">Nombre y apellido</label>
       <input type="text" id="${p}_nombre" name="${p}_nombre" maxlength="60">
@@ -577,6 +579,11 @@ function renderFormulario(fam) {
       </div>
       ${fam.invitados.map((inv, k) => tarjeta(`p${k}`, esc(inv.nombre), {menor: inv.menor, vos: k === 0 && !plural})).join('')}
       ${Array.from({length: max}, (_, k) => tarjeta(`a${k}`, max > 1 ? `Acompañante ${k + 1}` : 'Tu acompañante', {acompanante: true})).join('')}
+      <div class="card center" id="vestimenta" hidden>
+        <p class="kicker">Vestimenta</p>
+        <h3>Playa elegante</h3>
+        <div id="vestimenta-tarjetas"></div>
+      </div>
       <div class="card">
         <h3>Algunos datos más</h3>
         ${preguntaAlojamiento(of) ? `<div class="detalle si-va">${grupo('alojamiento', '¿Necesitás alojamiento? Si es así, te ayudamos a buscar.', toggle('alojamiento', [['si','Sí'],['no','No']]))}</div>` : ''}
@@ -595,7 +602,9 @@ function renderFormulario(fam) {
     if ($('cuantos_wrap')) $('cuantos_wrap').classList.toggle('visible', valor(form, 'acompana') === 'si');
     form.querySelectorAll('.persona').forEach(c => c.hidden = !s.visibles.includes(c.id.replace('_card', '')));
     form.querySelectorAll('.si-va').forEach(d => d.classList.toggle('visible', s.va));
+    renderVestimenta(form, fam);
   };
+  form.addEventListener('input', e => { if (e.target.name && e.target.name.endsWith('_nombre')) renderVestimenta(form, fam); });
   form.addEventListener('change', e => { e.target.closest('.grupo')?.classList.remove('invalid'); actualizar(); });
   form.addEventListener('submit', e => { e.preventDefault(); enviar(form, fam); });
   actualizar();
@@ -639,7 +648,7 @@ function validar(form, fam) {
       if (valor(form, 'acompana') === 'si') marcar('cuantos', !!valor(form, 'cuantos'));
     }
     s.visibles.forEach(p => {
-      if (p[0] === 'a') marcar(`${p}_nombre`, !!valor(form, `${p}_nombre`));
+      if (p[0] === 'a') { marcar(`${p}_rol`, !!valor(form, `${p}_rol`)); marcar(`${p}_nombre`, !!valor(form, `${p}_nombre`)); }
       marcar(`${p}_menu`, !!valor(form, `${p}_menu`));
       marcar(`${p}_talle`, !!valor(form, `${p}_talle`));
     });
@@ -721,7 +730,6 @@ async function enviar(form, fam) {
 
 cargarFamilia().then(fam => {
   $('sobre-nombre').textContent = fam.familia;
-  renderVestimenta(fam);
   renderFormulario(fam);
 }).catch(err => {
   $('sobre-nombre').textContent = 'Vos';
