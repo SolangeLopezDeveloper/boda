@@ -40,7 +40,7 @@
   /* ---------- Sobre de apertura (petróleo, letras arena) ---------- */
   #sobre{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
     background:var(--arena);background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1.2px);background-size:5px 5px;
-    cursor:pointer;transition:opacity .8s ease 2.5s}
+    cursor:pointer;transition:opacity .7s ease}
   #sobre:focus-visible{outline:none}
   .sobre-escena{perspective:1100px;width:min(86vw,360px);aspect-ratio:3/2}
   .sobre-cuerpo{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
@@ -66,7 +66,10 @@
   #sobre.abriendo .sobre-solapa{transform:rotateX(180deg);z-index:0}
   #sobre.abriendo .sobre-carta{transform:translateY(-62%)}
   #sobre.abriendo .sobre-ayuda{animation:none;opacity:0}
-  #sobre.abriendo{opacity:0;pointer-events:none}
+  #sobre.abriendo{pointer-events:none}
+  #sobre.zoom .sobre-carta{transform:translateY(-62%) scale(9);z-index:5;color:transparent;border-radius:0;
+    transition:transform 1s cubic-bezier(.6,0,.3,1),color .3s ease,border-radius .3s ease}
+  #sobre.fin{opacity:0}
   body.cerrado{overflow:hidden}
   body.cerrado .capa,body.cerrado .hero-texto{animation-play-state:paused}
 
@@ -158,7 +161,7 @@
 
   @media (prefers-reduced-motion:reduce){
     .capa,.hero-texto{animation:none;transform:none;opacity:1}
-    #sobre,.sobre-cuerpo,.sobre-solapa,.sobre-carta,.sobre-sello{transition:none}
+    #sobre,.sobre-cuerpo,.sobre-solapa,.sobre-carta,.sobre-sello,#sobre.zoom .sobre-carta{transition:none}
     .reveal{opacity:1;transform:none;transition:none}
     .castillo .trazo{stroke-dashoffset:0;transition:none}
     }
@@ -305,8 +308,8 @@ const CONFIG = {
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby7TQrJmrFvpn8h2RBbPJ79wgfn-ht6wyt24JISfgmLfJqePtOpRaQmJTYiS9awo-vMFQ/exec',
 
   EVENTO: '2027-02-27T17:30:00-03:00',            // para la cuenta regresiva
-  FECHA_LIMITE: '2027-01-31T23:59:59-03:00',
-  FECHA_LIMITE_TEXTO: 'domingo 31 de enero',
+  FECHA_LIMITE: '2027-01-05T23:59:59-03:00',
+  FECHA_LIMITE_TEXTO: 'martes 5 de enero',
 
   // ⚠️ Textos a confirmar
   // Vestimenta: cada persona de la planilla tiene un rol (columna "rol").
@@ -704,8 +707,10 @@ async function enviar(form, fam) {
   const abrir = () => {
     if (sobre.classList.contains('abriendo')) return;
     sobre.classList.add('abriendo');
-    setTimeout(() => { document.body.classList.remove('cerrado'); }, 2700);
-    setTimeout(() => { sobre.remove(); }, 3400);
+    // 1) gira, se abre la solapa y sale la tarjeta  2) zoom a la tarjeta  3) se funde con las capas de color
+    setTimeout(() => sobre.classList.add('zoom'), 2500);
+    setTimeout(() => { sobre.classList.add('fin'); document.body.classList.remove('cerrado'); }, 3400);
+    setTimeout(() => sobre.remove(), 4200);
   };
   sobre.addEventListener('click', abrir);
   sobre.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
