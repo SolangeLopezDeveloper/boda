@@ -171,6 +171,12 @@
   .libre{font-family:var(--serif);font-size:1.05rem;color:var(--petroleo);margin:6px 0 0}
   .quien.menu{margin-top:4px}
   .sobre-nombre.esperando{animation:latido 1.4s ease-in-out infinite}
+  .cerrada{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;gap:10px}
+  .cerrada svg{width:90px;height:68px}
+  .cerrada path{fill:none;stroke:var(--petroleo);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .cerrada h2{font-family:var(--serif);color:var(--petroleo);margin:8px 0 0}
+  .cerrada p{margin:0;color:var(--muted);max-width:30ch}
+  .cerrada .firma{font-family:var(--serif);color:var(--petroleo);letter-spacing:.15em;margin-top:10px}
 </style>
 </head>
 <body class="cerrado">
@@ -433,6 +439,7 @@ document.querySelectorAll('.reveal, .castillo').forEach(el => io.observe(el));
 
 // Cuenta regresiva
 function tick() {
+  if (!$('cd-d')) return;
   let ms = Math.max(0, new Date(CONFIG.EVENTO) - new Date());
   const d = Math.floor(ms / 864e5); ms -= d * 864e5;
   const h = Math.floor(ms / 36e5);  ms -= h * 36e5;
@@ -459,7 +466,7 @@ const esDemo = !CONFIG.SCRIPT_URL;
 
 function mensaje(titulo, texto, extra = '') {
   app.className = 'card center';
-  app.innerHTML = `<h3>${titulo}</h3><p class="muted">${texto}</p>${extra}`;
+  app.innerHTML = `<h3>${titulo}</h3>${texto ? `<p class="muted">${texto}</p>` : ""}${extra}`;
 }
 
 async function cargarFamilia() {
@@ -730,8 +737,8 @@ async function enviar(form, fam) {
     }
     const vienen = datos.personas.filter(p => p.viene).length;
     mensaje(vienen ? '¡Gracias por confirmar! 🏖️' : 'Gracias por avisarnos',
-            vienen ? `¡Los esperamos! ${vienen === 1 ? 'Confirmaste 1 persona.' : `Confirmaste ${vienen} personas.`}` : 'Los vamos a extrañar.',
-            '<p class="muted">Si necesitás cambiar algo, volvé a abrir este link.</p>');
+            vienen ? `¡Los esperamos! ${vienen === 1 ? 'Confirmaste 1 persona.' : `Confirmaste ${vienen} personas.`}` : '',
+            vienen ? '<p class="muted">Si necesitás cambiar algo, volvé a abrir este link.</p>' : '');
     $('confirmar').scrollIntoView({behavior: 'smooth'});
   } catch (err) {
     btn.disabled = false; btn.textContent = 'Enviar confirmación';
@@ -772,10 +779,23 @@ async function nombreRapido(c) {
     return new TextDecoder().decode(await sub.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12)));
   } catch (e) { return ''; }
 }
-const ponerNombre = n => { if (n) { $('sobre-nombre').textContent = n; $('sobre-nombre').classList.remove('esperando'); } };
+const ponerNombre = n => { if (n && $('sobre-nombre')) { $('sobre-nombre').textContent = n; $('sobre-nombre').classList.remove('esperando'); } };
 if (codigo && !esDemo) {
   try { ponerNombre(localStorage.getItem('sobre_' + codigo)); } catch (e) {}
-  nombreRapido(codigo.toUpperCase()).then(n => { if ($('sobre-nombre').classList.contains('esperando')) ponerNombre(n); });
+  nombreRapido(codigo.toUpperCase()).then(n => { const el = $('sobre-nombre'); if (el && el.classList.contains('esperando')) ponerNombre(n); });
+}
+
+// Invitación desactivada (respondió que no viene, o la cerramos desde la planilla)
+function invitacionCerrada() {
+  document.body.classList.remove('cerrado');
+  document.querySelectorAll('#sobre, header, main, section, footer').forEach(el => el.remove());
+  const div = document.createElement('div');
+  div.className = 'cerrada';
+  div.innerHTML = `<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M26 72 L28 52 H42 L44 72"/><path d="M48 72 L51 38 H69 L72 72"/><path d="M76 72 L78 52 H92 L94 72"/><path d="M14 72 H106"/></svg>
+    <h2>Esta invitación ya no está activa</h2>
+    <p>Gracias por avisarnos.</p>
+    <p class="firma">Sol y Pao</p>`;
+  document.body.appendChild(div);
 }
 
 cargarFamilia().then(fam => {
@@ -783,7 +803,8 @@ cargarFamilia().then(fam => {
   try { localStorage.setItem('sobre_' + codigo, fam.familia); } catch (e) {}
   renderFormulario(fam);
 }).catch(err => {
-  if ($('sobre-nombre').classList.contains('esperando')) ponerNombre('Vos');
+  if (err.message === 'cerrada') return invitacionCerrada();
+  if ($('sobre-nombre') && $('sobre-nombre').classList.contains('esperando')) ponerNombre('Vos');
   if (err.message === 'sin_codigo' || err.message === 'no_encontrado')
     mensaje('No encontramos tu invitación', 'Abrí el link exacto que te mandamos por WhatsApp.');
   else
