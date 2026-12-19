@@ -133,7 +133,7 @@
 
   /* ---------- Formulario ---------- */
   label.field{display:block;font-size:.85rem;font-weight:500;margin:14px 0 6px}
-  select,input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--arena-oscura);border-radius:10px;background:#fff;color:var(--texto)}
+  select,input[type=text],input[type=number],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--arena-oscura);border-radius:10px;background:#fff;color:var(--texto)}
   textarea{resize:vertical;min-height:80px}
   select:focus,input:focus,textarea:focus{outline:2px solid var(--petroleo-claro);border-color:transparent}
   .toggle{display:flex;gap:8px;flex-wrap:wrap}
@@ -177,6 +177,9 @@
   .cerrada h2{font-family:var(--serif);color:var(--petroleo);margin:8px 0 0}
   .cerrada p{margin:0;color:var(--muted);max-width:30ch}
   .cerrada .firma{font-family:var(--serif);color:var(--petroleo);letter-spacing:.15em;margin-top:10px}
+  .edad{display:flex;gap:8px}
+  .edad input{flex:1;min-width:0}
+  .edad select{width:auto}
 </style>
 </head>
 <body class="cerrado">
@@ -531,11 +534,21 @@ function tarjeta(p, titulo, {menor = false, acompanante = false, vos = false} = 
     <h3>${titulo}</h3>
     ${acompanante ? `
     ${grupo(`${p}_rol`, '¿Es él o ella?', toggle(`${p}_rol`, [['invitado','Él'],['invitada','Ella']]))}
+    ${grupo(`${p}_menor`, '¿Es menor de edad?', toggle(`${p}_menor`, [['si','Sí'],['no','No']]))}
+    <div class="grupo detalle" id="${p}_edad_wrap" data-req="${p}_edad">
+      <label class="field" for="${p}_edad">¿Qué edad tiene?</label>
+      <div class="edad">
+        <input type="number" id="${p}_edad" name="${p}_edad" min="0" max="17" inputmode="numeric">
+        <select id="${p}_unidad" name="${p}_unidad"><option value="anios">años</option><option value="meses">meses</option></select>
+      </div>
+      <div class="err">Escribí la edad (hasta 17 años).</div>
+    </div>
     <div class="grupo" data-req="${p}_nombre">
       <label class="field" for="${p}_nombre">Nombre y apellido</label>
       <input type="text" id="${p}_nombre" name="${p}_nombre" maxlength="60">
       <div class="err">Escribí el nombre.</div>
     </div>` : ''}
+    <div id="${p}_consumo">
     <div class="grupo" data-req="${p}_menu">
       <label class="field">Comida</label>
       <div class="quien menu" data-p="${p}">
@@ -553,6 +566,7 @@ function tarjeta(p, titulo, {menor = false, acompanante = false, vos = false} = 
         ${CONFIG.TALLES.map(t => `<option value="${t}">${t}</option>`).join('')}
       </select>
       <div class="err">Elegí el número.</div>
+    </div>
     </div>
   </div>`;
 }
@@ -624,6 +638,9 @@ function renderFormulario(fam) {
     renderVestimenta(form, fam);
   };
   form.addEventListener('input', e => { if (e.target.name && e.target.name.endsWith('_nombre')) renderVestimenta(form, fam); });
+  const alCambiarMenor = e => { const m = (e.target.name || '').match(/^(a\d+)_(menor|edad|unidad)$/); if (m) actualizarMenor(form, m[1]); };
+  form.addEventListener('change', alCambiarMenor);
+  form.addEventListener('input', alCambiarMenor);
   form.addEventListener('change', e => {
     const cb = e.target;
     if (cb.name && cb.name.endsWith('_m')) {
@@ -646,6 +663,20 @@ function menuTexto(form, p) {
     : CONFIG.MENUS.find(m => m[0] === v)[1]).join(', ');
 }
 const menuOk = (form, p) => { const m = menusDe(form, p); return m.length > 0 && (!m.includes('otros') || !!valor(form, `${p}_otros`)); };
+
+// Acompañantes menores: edad en años o meses. Los bebés (menos de 2 años) no comen menú ni llevan calzado.
+const esMenor = (form, p) => p[0] === 'a' && valor(form, `${p}_menor`) === 'si';
+const edadOk = (form, p) => { const n = +valor(form, `${p}_edad`); const u = valor(form, `${p}_unidad`);
+  return valor(form, `${p}_edad`) !== '' && Number.isInteger(n) && n >= 0 && (u === 'meses' ? n <= 216 : n <= 17); };
+const esBebe = (form, p) => esMenor(form, p) && edadOk(form, p) &&
+  (valor(form, `${p}_unidad`) === 'meses' ? +valor(form, `${p}_edad`) < 24 : +valor(form, `${p}_edad`) < 2);
+const edadTexto = (form, p) => { const n = +valor(form, `${p}_edad`), m = valor(form, `${p}_unidad`) === 'meses';
+  return `${n} ${m ? (n === 1 ? 'mes' : 'meses') : (n === 1 ? 'año' : 'años')}`; };
+function actualizarMenor(form, p) {
+  if (!$(`${p}_edad_wrap`)) return;
+  $(`${p}_edad_wrap`).classList.toggle('visible', esMenor(form, p));
+  $(`${p}_consumo`).hidden = esBebe(form, p);
+}
 
 const valor = (form, name) => { const el = form.elements[name]; return el ? (el.value || '').trim() : ''; };
 
@@ -685,7 +716,13 @@ function validar(form, fam) {
       if (valor(form, 'acompana') === 'si') marcar('cuantos', !!valor(form, 'cuantos'));
     }
     s.visibles.forEach(p => {
-      if (p[0] === 'a') { marcar(`${p}_rol`, !!valor(form, `${p}_rol`)); marcar(`${p}_nombre`, !!valor(form, `${p}_nombre`)); }
+      if (p[0] === 'a') {
+        marcar(`${p}_rol`, !!valor(form, `${p}_rol`));
+        marcar(`${p}_menor`, !!valor(form, `${p}_menor`));
+        if (esMenor(form, p)) marcar(`${p}_edad`, edadOk(form, p));
+        marcar(`${p}_nombre`, !!valor(form, `${p}_nombre`));
+      }
+      if (esBebe(form, p)) return;
       marcar(`${p}_menu`, menuOk(form, p));
       marcar(`${p}_talle`, !!valor(form, `${p}_talle`));
     });
@@ -716,7 +753,9 @@ function armarRespuesta(form, fam) {
       }),
       // Acompañantes que sumó el titular
       ...s.visibles.filter(p => p[0] === 'a').map(p =>
-        Object.assign({nombre: valor(form, `${p}_nombre`), acompanante: true, viene: true}, datosDe(p))),
+        Object.assign({nombre: valor(form, `${p}_nombre`), acompanante: true, viene: true,
+          menor: esMenor(form, p) ? 'SI' : 'NO', edad: esMenor(form, p) ? edadTexto(form, p) : ''},
+          esBebe(form, p) ? {menu: 'Bebé (sin menú)', calzado: ''} : datosDe(p))),
     ],
   };
 }
@@ -767,7 +806,7 @@ async function enviar(form, fam) {
 
 // Nombre del sobre al instante: tabla encriptada (cada nombre se descifra solo con su código).
 // Después se reemplaza por el de la planilla. Se regenera cuando cambian las invitaciones.
-const SOBRES = {"0bbdd4b9e8d61c9e":"rS4sY9xAx8UGMYnBLDmil3PDZiwXKOtckvDKTClTrmooP/c=","b37baa736c7db5d3":"oCCOBkPFg2N6sonh0bX7E2VXadqlPm+sB/fM8yZkPd1EnvSX","763a925039185621":"ZcJe2INJ7F/9JDNAJjo6n2aXm2I084Wvg4uDqlex2YwuqjI=","30ee2b5dc1a47683":"m7BeghUXKnktlacf0IpUEgP1pXMdP6EXwML/pwxtkkXvCg==","b4ebb37dcad4268f":"MQjwgDVwEBOMNRqy+JlF7xDaVjq8CioiSgDQBPiF8diJaA==","7814227ac8da9e72":"nHKbI+9N8Wg1aC58P3wM8PrxvjwgCzp7qbGetiNhH04fX0FhYKSdCUTHfkW4xSkJniF9948=","d592bd7bf6853096":"6tkI5z5rIVQcl/xcPIuvHNbIbND/ZU8uGH9UD7MkqEXM","07aefb681fe31e54":"XBJ1XxdGTqls03fE8f1h3FfcuQ773eSv5I7e25LSzOAUZ8bkUsC17CQ=","f4ed098fc5371d2a":"pu50DdjFIT8DIFTZoPXrPMhUGYHvzD0UR9fvb1n87A==","874d309daf6e1497":"AwA0as/AGTFRAyAPgWiuws52nh1Sm/VCPSX50FYYlhQRyA==","1d3e24de5727f9d0":"k2kLDLzJYa16Kx63+0DtVRRqVbCsaGgRavdFA39c6VNGZ/Pb5s+tQZWsAwA4MdHSRf8=","f00528f9292768f3":"pm2zqmMjgBOsepCHVfwQy8llYFbBAnCtnANm5fikeOj0eTHLdcGfYO/EV3wNwJc=","65814896676be00c":"vcwuubH/kPzzxLVw1v/REGmg+tcA+3fy865kzDAhZuAO","7cead375e24639fb":"6RB82VHDcrrU4qZd94sIlnnTE9lffZCt2WBojMnvCn2HuA==","dacb8394f32e7782":"oFXLJ4fOrhA2fL8heLvowBPtoqVt8619rKzoAK0bGbGLZms=","aac9bb5b7e803f9a":"tM/8QUDjFUm+pPYqHE3Qz0sXKt9IFiM5h/bAaK2Or0IxI0EN3oTn+a4mWGd4m8gV22M=","68b0a822c9550694":"Lly7mbjufSqW2RPMGdyU3Ve6s1/FWM02BC7gMi+mfM8ZWgGKGQ==","cdd644d56151123a":"CP3sSNFzIiISEQUqOttKzc3vI1SfGZWtrPg7aEJdJ6gdw0JJ","fd561b87915475fa":"ZKDz17bNUdxJ20mgeBG2cM+UXANKE7Zh+HanhEbOvw==","876e47d8f87f6adc":"rXHj4O3NNeR4AoDAimiexxHl/pER58pl8y0n+hkLQDk=","378b25a4616dfe27":"2EmitXeDpmPWWPYURJwCk1OvlgP5h2kWKyni2DrQ42k=","66aa2fb63de86127":"ahpLfkgTxUrlD6Kivk+gCp9DJD2mxq3QJiRDQ6EMEn4GqRKlrNY=","c22942860f2027de":"PJJFdTqfFa7HUEViBymbEJ9Ra9oNQeEAxrAHBbHiZ5w=","793d40899fc42096":"N6+hU/KuiMBOHTPnRanH2Z7T32EN/9AbHovCKooir+v9","26a5885f74002aa6":"y9HuJsb3IRQ0rPcEZtHjQqta24iLIwebgr3ELCKcNebm","40a605583e40656b":"HejSP6ad879MY+OdtUa9iEAT9wsAgHRlzyQdjZSYsMw=","903d345c05016317":"l8aTs1Bx/r5/epHadEVZoLcsgdpzv+HxyDBFhRMvjJyoz3OVHA==","bd05b47574a88dee":"ZA1toKVND+pLO2B6fEB2t7BYWnS9y2c65+51YHg7K6PBP8KrNuQSKZ9LL0pCHmQs67H0","ab6f84db87e19230":"v63vPubPUASz6eSAfXezsZSMzPbMQN/p4lo/uH0zgFGRK1SgHA7RHJs=","689c636db424dfbf":"XfaPdYUGTn/1Z4PkZqpvLEUWIahRfte1J2elaVMhwNz6","0240d7cd04a100eb":"Coh/wBpIV2rJe6QLQch+d8BxZLlK5LTA26+TKrZMQJlW/0Q="};
+const SOBRES = {"0bbdd4b9e8d61c9e":"rS4sY9xAx8UGMYnBLDmil3PDZiwXKOtckvDKTClTrmooP/c=","b37baa736c7db5d3":"oCCOBkPFg2N6sonh0bX7E2VXadqlPm+sB/fM8yZkPd1EnvSX","763a925039185621":"ZcJe2INJ7F/9JDNAJjo6n2aXm2I084Wvg4uDqlex2YwuqjI=","30ee2b5dc1a47683":"m7BeghUXKnktlacf0IpUEgP1pXMdP6EXwML/pwxtkkXvCg==","b4ebb37dcad4268f":"MQjwgDVwEBOMNRqy+JlF7xDaVjq8CioiSgDQBPiF8diJaA==","7814227ac8da9e72":"nHKbI+9N8Wg1aC58P3wM8PrxvjwgCzp7qbGetiNhH04fX0FhYKSdCUTHfkW4xSkJniF9948=","d592bd7bf6853096":"6tkI5z5rIVQcl/xcPIuvHNbIbND/ZU8uGH9UD7MkqEXM","07aefb681fe31e54":"XBJ1XxdGTqls03fE8f1h3FfcuQ773eSv5I7e25LSzOAUZ8bkUsC17CQ=","f4ed098fc5371d2a":"pu50DdjFIT8DIFTZoPXrPMhUGYHvzD0UR9fvb1n87A==","874d309daf6e1497":"AwA0as/AGTFRAyAPgWiuws52nh1Sm/VCPSX50FYYlhQRyA==","1d3e24de5727f9d0":"k2kLDLzJYa16Kx63+0DtVRRqVbCsaGgRavdFA39c6VNGZ/Pb5s+tQZWsAwA4MdHSRf8=","f00528f9292768f3":"pm2zqmMjgBOsepCHVfwQy8llYFbBAnCtnANm5fikeOj0eTHLdcGfYO/EV3wNwJc=","65814896676be00c":"vcwuubH/kPzzxLVw1v/REGmg+tcA+3fy865kzDAhZuAO","7cead375e24639fb":"6RB82VHDcrrU4qZd94sIlnnTE9lffZCt2WBojMnvCn2HuA==","dacb8394f32e7782":"oFXLJ4fOrhA2fL8heLvowBPtoqVt8619rKzoAK0bGbGLZms=","aac9bb5b7e803f9a":"tM/8QUDjFUm+pPYqHE3Qz0sXKt9IFiM5h/bAaK2Or0IxI0EN3oTn+a4mWGd4m8gV22M=","68b0a822c9550694":"Lly7mbjufSqW2RPMGdyU3Ve6s1/FWM02BC7gMi+mfM8ZWgGKGQ==","cdd644d56151123a":"CP3sSNFzIiISEQUqOttKzc3vI1SfGZWtrPg7aEJdJ6gdw0JJ","fd561b87915475fa":"ZKDz17bNUdxJ20mgeBG2cM+UXANKE7Zh+HanhEbOvw==","876e47d8f87f6adc":"rXHj4O3NNeR4AoDAimiexxHl/pER58pl8y0n+hkLQDk=","378b25a4616dfe27":"2EmitXeDpmPWWPYURJwCk1OvlgP5h2kWKyni2DrQ42k=","66aa2fb63de86127":"ahpLfkgTxUrlD6Kivk+gCp9DJD2mxq3QJiRDQ6EMEn4GqRKlrNY=","c22942860f2027de":"PJJFdTqfFa7HUEViBymbEJ9Ra9oNQeEAxrAHBbHiZ5w=","793d40899fc42096":"N6+hU/KuiMBOHTPnRanH2Z7T32EN/9AbHovCKooir+v9","26a5885f74002aa6":"y9HuJsb3IRQ0rPcEZtHjQqta24iLIwebgr3ELCKcNebm","40a605583e40656b":"HejSP6ad879MY+OdtUa9iEAT9wsAgHRlzyQdjZSYsMw=","903d345c05016317":"l8aTs1Bx/r5/epHadEVZoLcsgdpzv+HxyDBFhRMvjJyoz3OVHA==","bd05b47574a88dee":"ZA1toKVND+pLO2B6fEB2t7BYWnS9y2c65+51YHg7K6PBP8KrNuQSKZ9LL0pCHmQs67H0","ab6f84db87e19230":"v63vPubPUASz6eSAfXezsZSMzPbMQN/p4lo/uH0zgFGRK1SgHA7RHJs=","689c636db424dfbf":"XfaPdYUGTn/1Z4PkZqpvLEUWIahRfte1J2elaVMhwNz6","0240d7cd04a100eb":"Coh/wBpIV2rJe6QLQch+d8BxZLlK5LTA26+TKrZMQJlW/0Q=","a3ddc769129608e6":"ZWVKyxxcO2YGP7QMYQC/iVFe9/aCkhls6ohcnxwPvcCPZiTCGu7Q9PnsEWQ=","e14363145d39884e":"zyQCSRVpUP1z8dy0bmImNMwaP6TRNARKeI5ZZdo2z8v+iCPdSm3qPAJT988=","d6f760811d45cd24":"tuspSJuqQzzKA2HcET43DCQcPC8RoNAeIE/KRh2nafPnw4Ay4RckaaJXYbQ=","1b24f67e6d0ef1ef":"zkIbOkK8zZ74XNKhqoiO9U32bnZDp0reh8w43ffLm3FIU4vHYRHAmtmpsw==","aaedf0d3cff05fa9":"cziaepreR5v2gzH/JGR4cvEN/0rRB30iMmmXzxXjQSY8hl/4edZmDixjww==","0b354da763f268b6":"dLGecuFTuSmH8YxBxzo4Io4i7c1r2Wl6bapDQ7632WWv7AFn3v5v4X4yOBA=","890a64aac5fd2ca6":"UBremxJL3WZVVZvsYgkiiasuSLNxxAWjCR+rR/HQCf7XJtJo6+hpxhpHPIDG","072ec989847dbcd9":"UzFD81so79yUQD8qZ00YWb1mrUFLlWNy+2jqKbL9RMsllBWlzK9+EjF1","2e234cab35f0db66":"nJmYaf5Nq0SCbbgd2AxmJ/wDprArSuvFDT2hQzcwoZgcnFtsEE2f11s=","f72ea5a0e3c3bbd3":"7/AyyRlaJWKbPVrC7xENhcGvJnzC5SGb3HFjhcDBPhILpHPNByCGLw==","d1bef936b1cc4ef4":"3SXy5M+uGcU+LMYF1ODV1g4TKtMi8wmmHKs56mae0O4PIqoL4L3OCSYj4w==","936a207e39f170b0":"feIRZREydQ4EwzoGlG/dJDl+v2fEPFzX0lGj9sPhKgppY1WAdwzLAlyd8w=="};
 async function nombreRapido(c) {
   try {
     const enc = new TextEncoder(), sub = crypto.subtle;
